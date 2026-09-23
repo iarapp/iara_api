@@ -148,7 +148,6 @@ describe('ProjectsService', () => {
           where: {
               member: {
                   name: memberName,
-                  mode: 'intensive',
               },
           },
           include: {

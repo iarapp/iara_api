@@ -26,7 +26,6 @@ export class ProjectsService {
             where: {
                 member: {
                     name: memberName,
-                    mode: 'intensive',
                 }
             }, include: {
                 project: true
@@ -41,8 +40,7 @@ export class ProjectsService {
         return await this.prisma.project.findMany({
             where: {
                 research: {
-                    researchId: researchId,
-                    mode: "intensive",
+                    id: researchId,
                 }
             }, include: {
                 research: true

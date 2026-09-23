@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
-import { ResearchService } from './researches.service';
-import { ResearchController } from './researches.controller';
+import { ResearchesService } from './researches.service';
+import { ResearchesController } from './researches.controller';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 @Module({
   imports: [PrismaService],
-  providers: [ResearchService],
-  controllers: [ResearchController]
+  providers: [ResearchesService],
+  controllers: [ResearchesController]
 })
 export class ResearchModule {}
