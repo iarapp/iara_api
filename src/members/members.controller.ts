@@ -12,51 +12,57 @@ import {
 
 import { MembersService } from './members.service';
 import { CreateMemberDto } from './dto/create-member.dto';
-import { UpdateProjectDto } from 'src/projects/dto/update-project.dto';
+import { UpdateMemberDto } from './dto/update-member.dto';
 
 @Controller('members')
 export class MembersController {
     constructor(
-        private readonly membersService: MembersService,
+        private readonly service: MembersService,
     ) {}
 
     @Get()
     findAll() {
-        return this.membersService.findAll();
+        return this.service.findAll();
     };
 
-    @Get("search/name")
+    @Get("name")
     findByName(@Query("name") name: string) {
-        return this.membersService.findByName(name);
+        return this.service.findByName(name);
     };
 
     @Post()
-    create(@Body() data: CreateMemberDto) {
-        return this.membersService.create(data);
+    create(
+        @Body() data: CreateMemberDto
+    ) {
+        return this.service.create(data);
     };
 
     @Get(':id')
-    findOne(@Param('id') id: string) {
-        return this.membersService.findOne(Number(id));
+    findOne(
+        @Param('id', ParseIntPipe) id: number
+    ) {
+        return this.service.findOne(id);
     };
 
     @Patch(':id')
     update(
-        @Param('id') id: string, 
-        @Body() data: UpdateProjectDto
+        @Param('id', ParseIntPipe) id: number, 
+        @Body() data: UpdateMemberDto
     ) {
-        return this.membersService.update(Number(id), data);
+        return this.service.update(id, data);
     };
 
     @Delete(':id')
-    delete(@Param('id') id: string) {
-        return this.membersService.delete(Number(id));
+    delete(
+        @Param('id', ParseIntPipe) id: number
+    ) {
+        return this.service.delete(id);
     };
 
     @Get(':id/researches')
     findResearches(
     @Param('id', ParseIntPipe) id: number,
     ) {
-        return this.membersService.findResearches(id);
+        return this.service.findResearches(id);
     };
 };

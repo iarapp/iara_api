@@ -70,7 +70,7 @@ describe('MembersController', () => {
 
     membersServiceMock.findOne.mockResolvedValue(member);
     
-    const result = await controller.findOne(String(1));
+    const result = await controller.findOne(1);
 
     expect(result).toEqual(member);
 
@@ -122,7 +122,7 @@ describe('MembersController', () => {
 
     membersServiceMock.update.mockResolvedValue(updatedMember);
 
-    const result = await controller.update(String(1), updatedData);
+    const result = await controller.update(1, updatedData);
 
     expect(result).toEqual(updatedMember);
 
@@ -144,7 +144,7 @@ describe('MembersController', () => {
 
     membersServiceMock.delete.mockResolvedValue(deletedMember);
 
-    const result = await controller.delete(String(1));
+    const result = await controller.delete(1);
 
     expect(result).toEqual(deletedMember);
 
