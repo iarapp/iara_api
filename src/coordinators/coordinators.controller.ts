@@ -6,46 +6,56 @@ import {
     Param, 
     Delete, 
     Patch, 
-    Query 
+    Query, 
+    ParseIntPipe
 } from '@nestjs/common';
 
 import { CoordinatorsService } from './coordinators.service';
 import { CreateCoordinatorDto } from './dto/create-coordinator.dto';
-import { UpdatedCoordinatorDto } from './dto/update-coordinator.dto';
+import { UpdateCoordinatorDto } from './dto/update-coordinator.dto';
 
 @Controller('coordinators')
 export class CoordinatorsController {
     constructor(
-        private readonly coordinatorsService: CoordinatorsService
+        private readonly service: CoordinatorsService
     ) {}
 
     @Get()
     async findAll() {
-        return await this.coordinatorsService.findAll();
+        return await this.service.findAll();
     };
     
     @Get(":id")
-    async findOne(@Param('id') id: string) {
-        return await this.coordinatorsService.findOne(Number(id));
+    async findOne(
+        @Param('id', ParseIntPipe) id: number
+    ) {
+        return await this.service.findOne(id);
     };
 
     @Post()
-    async create(@Body() data: CreateCoordinatorDto) {
-        return await this.coordinatorsService.create(data);
+    async create(
+        @Body() data: CreateCoordinatorDto
+    ) {
+        return await this.service.create(data);
     };
 
     @Patch(":id")
-    async update(@Param('id') id: string, @Body() data: UpdatedCoordinatorDto) {
-        return await this.coordinatorsService.update(Number(id), data);
+    async update(
+        @Param('id', ParseIntPipe) id: number, 
+        @Body() data: UpdateCoordinatorDto
+    ) {
+        return await this.service.update(id, data);
     };
 
     @Delete(":id")
-    async delete(@Param('id') id: string) {
-        return await this.coordinatorsService.delete(Number(id));
+    async delete(
+        @Param('id', ParseIntPipe) id: number
+    ) {
+        return await this.service.delete(id);
     };
 
-    @Get("search/name")
+    @Get("name")
     async findByName(@Query("name") name: string) {
-        return this.coordinatorsService.findByName(name);
+        return this.service.findByName(name);
     };
 };

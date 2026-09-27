@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { IsInt, IsNotEmpty, IsOptional, IsString } from "class-validator";
 
 export class CreateCoordinatorDto {
 
@@ -6,8 +6,12 @@ export class CreateCoordinatorDto {
     @IsNotEmpty()
     position!: string;
 
+    @IsInt()
+    @IsNotEmpty()
+    memberId!: number;
+
     @IsOptional()
     @IsString()
     @IsNotEmpty()
-    description?: string;
+    description!: string;
 }

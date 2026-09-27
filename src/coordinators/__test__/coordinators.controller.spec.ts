@@ -60,7 +60,7 @@ describe('CoordinatorsController', () => {
 
     coordinatorsServiceMock.findOne.mockResolvedValue(coordinators[0]);
 
-    const result = await controller.findOne(String(1));
+    const result = await controller.findOne(1);
 
     expect(result).toEqual(coordinators[0]);
 
@@ -74,9 +74,9 @@ describe('CoordinatorsController', () => {
   it("should create a new coordinator", async () => {
 
     const newCoordinator = {
-      member_id: 2,
       position: 'Coordenadora Geral',
       description: 'Responsável pela coordenação do projeto',
+      memberId: 2,
     }
 
     const createdCoordinator = {
@@ -112,7 +112,7 @@ describe('CoordinatorsController', () => {
 
     coordinatorsServiceMock.update.mockResolvedValue(updatedCoordinator);
 
-    const result = await controller.update("1", updatedData);
+    const result = await controller.update(1, updatedData);
 
     expect(result).toEqual(updatedCoordinator);
 
@@ -127,7 +127,7 @@ describe('CoordinatorsController', () => {
 
     coordinatorsServiceMock.delete.mockResolvedValue(coordinators[0]);
 
-    const result = await controller.delete(String(coordinators[0].id));
+    const result = await controller.delete(coordinators[0].id);
 
     expect(result).toEqual(coordinators[0]);
 

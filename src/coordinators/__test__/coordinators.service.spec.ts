@@ -101,7 +101,15 @@ describe('CoordinatorsService', () => {
 
       expect(prismaMock.coordinator.create)
         .toHaveBeenCalledWith({
-          data: newCoordinator,
+          data: {
+            member: {
+              connect: {
+                id: newCoordinator.memberId,
+              },
+            },
+            position: newCoordinator.position,
+            description: newCoordinator.description,
+          },
         });
     });
   });

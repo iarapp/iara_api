@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
+import { CreateCoordinatorDto } from './dto/create-coordinator.dto';
+import { UpdateCoordinatorDto } from './dto/update-coordinator.dto';
+
 @Injectable()
 export class CoordinatorsService {
     constructor(private readonly prisma: PrismaService) {}
@@ -15,13 +18,24 @@ export class CoordinatorsService {
         });
     };
 
-    async create(data: any) {
+    async create(data: CreateCoordinatorDto) {
         return await this.prisma.coordinator.create({
-            data: data
+            data: {
+                position: data.position,
+                description: data.description,
+                member: {
+                    connect: {
+                        id: data.memberId,
+                    },
+                },
+            },
         });
     };
 
-    async update(id: number, data: any) {
+    async update(
+        id: number, 
+        data: UpdateCoordinatorDto
+    ) {
         return await this.prisma.coordinator.update({
             where: { id },
             data: data
