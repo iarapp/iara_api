@@ -1,7 +1,16 @@
-import { Controller, Get, Param, ParseIntPipe, Body, Post, Put, Delete } from '@nestjs/common';
 import { NewsService } from './news.service';
 import { CreateNewsDto } from './dto/create-news.dto';
 import { UpdateNewsDto } from './dto/update-news.dto';
+import { 
+    Controller, 
+    Get, 
+    Param, 
+    ParseIntPipe, 
+    Body, 
+    Post, 
+    Patch, 
+    Delete 
+} from '@nestjs/common';
 
 @Controller('news')
 export class NewsController {
@@ -15,16 +24,20 @@ export class NewsController {
     }
 
     @Get(':id')
-    findOne(@Param('id', ParseIntPipe) id: number) {
+    findOne(
+        @Param('id', ParseIntPipe) id: number
+    ) {
         return this.service.findOne(id);
     }
 
     @Post()
-    create(@Body() data: CreateNewsDto) {
+    create(
+        @Body() data: CreateNewsDto
+    ) {
         return this.service.create(data);
     }
 
-    @Put(':id')
+    @Patch(':id')
     update(
         @Param('id', ParseIntPipe) id: number,
         @Body() data: UpdateNewsDto
@@ -33,7 +46,9 @@ export class NewsController {
     }
 
     @Delete(':id')
-    delete(@Param('id', ParseIntPipe) id: number) {
+    delete(
+        @Param('id', ParseIntPipe) id: number
+    ) {
         return this.service.delete(id);
     }
 }

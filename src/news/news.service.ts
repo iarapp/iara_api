@@ -21,7 +21,7 @@ export class NewsService {
     }
 
     async create(data: CreateNewsDto) {
-        return this.prisma.news.create({data});
+        return await this.prisma.news.create({data});
     };
 
     async update(id: number, data: UpdateNewsDto) {
