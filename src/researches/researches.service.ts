@@ -50,7 +50,7 @@ export class ResearchesService {
             }
         });
 
-        return relations.map(({ member }) => member);
+        return await relations.map(({ member }) => member);
     }
 
     async findProjects(researchId: number) {
