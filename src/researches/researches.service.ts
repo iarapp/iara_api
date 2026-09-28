@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { CreateReseachDto } from './dto/create-researches.dto';
 import { UpdatedResearchDto } from './dto/update-researches.dto';
 
