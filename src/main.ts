@@ -7,6 +7,13 @@ async function bootstrap() {
 
   const port = process.env.PORT ?? 3000;
 
+  app.enableCors({
+    origin: [
+      `http://localhost:${port}`,
+      'null'
+    ]
+  });
+
   await app.listen(port);
 
   console.log(`🚀 API rodando em http://localhost:${port}`);
