@@ -65,7 +65,7 @@ describe('ProjectsController', () => {
 
       mockProjectsService.findOne.mockResolvedValue(project);
 
-      const result = await controller.findOne('1');
+      const result = await controller.findOne(1);
 
       expect(mockProjectsService.findOne).toHaveBeenCalledWith(1);
       expect(result).toEqual(project);
@@ -74,7 +74,7 @@ describe('ProjectsController', () => {
     it('should convert id from string to number', async () => {
       mockProjectsService.findOne.mockResolvedValue(null);
 
-      await controller.findOne('42');
+      await controller.findOne(42);
 
       expect(mockProjectsService.findOne).toHaveBeenCalledWith(42);
     });
@@ -154,7 +154,7 @@ describe('ProjectsController', () => {
 
       mockProjectsService.update.mockResolvedValue(updatedProject);
 
-      const result = await controller.update('1', data);
+      const result = await controller.update(1, data);
 
       expect(mockProjectsService.update).toHaveBeenCalledWith(1, data);
       expect(result).toEqual(updatedProject);
@@ -167,7 +167,7 @@ describe('ProjectsController', () => {
 
       mockProjectsService.update.mockResolvedValue({});
 
-      await controller.update('10', data);
+      await controller.update(10, data);
 
       expect(mockProjectsService.update).toHaveBeenCalledWith(10, data);
     });
@@ -181,7 +181,7 @@ describe('ProjectsController', () => {
 
       mockProjectsService.delete.mockResolvedValue(deletedProject);
 
-      const result = await controller.delete('1');
+      const result = await controller.delete(1);
 
       expect(mockProjectsService.delete).toHaveBeenCalledWith(1);
       expect(result).toEqual(deletedProject);
@@ -190,7 +190,7 @@ describe('ProjectsController', () => {
     it('should convert id to number when deleting', async () => {
       mockProjectsService.delete.mockResolvedValue(true);
 
-      await controller.delete('99');
+      await controller.delete(99);
 
       expect(mockProjectsService.delete).toHaveBeenCalledWith(99);
     });

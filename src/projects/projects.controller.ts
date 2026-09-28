@@ -6,7 +6,8 @@ import {
     Body, 
     Patch, 
     Delete, 
-    Query
+    Query,
+    ParseIntPipe
 } from '@nestjs/common';
 
 import { CreateProjectDto } from './dto/create-project.dto';
@@ -25,35 +26,45 @@ export class ProjectsController {
     };
 
     @Get(":id")
-    findOne(@Param("id") id: string) {
-        return this.service.findOne(Number(id));
+    findOne(
+        @Param("id", ParseIntPipe) id: number
+    ) {
+        return this.service.findOne(id);
     };
 
     @Post()
-    create(@Body() data: CreateProjectDto) {
+    create(
+        @Body() data: CreateProjectDto
+    ) {
         return this.service.create(data)
     };
 
-    @Get("search/title")
-    findByTitle(@Query("title") title: string) {
+    @Get("title")
+    findByTitle(
+        @Query("title") title: string
+    ) {
         return this.service.findByTitle(title);
     };
 
-    @Get("search/member")
-    findByMemberName(@Query("name") memberName: string) {
+    @Get("member")
+    findByMemberName(
+        @Query("name") memberName: string
+    ) {
         return this.service.findByMemberName(memberName);
     };
 
     @Patch(":id")
     update(
-        @Param("id") id: string, 
+        @Param("id", ParseIntPipe) id: number, 
         @Body() data: UpdateProjectDto
     ) {
-        return this.service.update(Number(id), data);
+        return this.service.update(id, data);
     };
 
     @Delete(":id/delete")
-    delete(@Param("id") id: string) {
-        return this.service.delete(Number(id));
+    delete(
+        @Param("id", ParseIntPipe) id: number
+    ) {
+        return this.service.delete(id);
     };    
 };

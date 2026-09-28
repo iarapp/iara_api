@@ -32,7 +32,7 @@ export class ProjectsService {
             },
         });
 
-        return correlations.map((relation) => relation.project);
+        return await correlations.map((relation) => relation.project);
     };
 
     async findByResearchId(researchId: number) {
