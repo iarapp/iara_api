@@ -1,4 +1,6 @@
-import { IsInt, IsNotEmpty, IsOptional, IsString } from "class-validator"; 
+import { IsInt, IsNotEmpty, IsOptional, IsString, IsUrl } from "class-validator"; 
+
+import { HTTP_URL } from "../../common/validation";
 
 export class CreateMemberDto {
 
@@ -9,25 +11,22 @@ export class CreateMemberDto {
     @IsString()
     @IsOptional()
     @IsNotEmpty()
-    academic_nivel?: string;
+    academicLevel?: string;
 
     @IsInt()
     @IsOptional()
-    entry_at?: Date;
-
-    @IsString()
-    @IsNotEmpty()
-    role!: string;
-
-    @IsString()
-    @IsNotEmpty()
-    linkedin!: string;
-
-    @IsString()
-    @IsNotEmpty()
-    lattes!: String;
+    entryYear?: number;
 
     @IsString()
     @IsOptional()
-    coordinator?: string;
+    @IsNotEmpty()
+    role?: string;
+
+    @IsUrl(HTTP_URL)
+    @IsOptional()
+    linkedin?: string;
+
+    @IsUrl(HTTP_URL)
+    @IsOptional()
+    lattes?: string;
 }

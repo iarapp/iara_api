@@ -2,8 +2,11 @@ import {
     IsDateString, 
     IsString, 
     IsNotEmpty, 
-    IsOptional 
+    IsOptional,
+    IsUrl
 } from "class-validator";
+
+import { HTTP_URL } from "../../common/validation";
 
 export class CreateNewsDto {
 
@@ -22,7 +25,7 @@ export class CreateNewsDto {
     @IsDateString()
     publishedAt!: string;
 
-    @IsString()
+    @IsUrl(HTTP_URL)
     @IsOptional()
     image?: string;
 };

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>IARA⁺⁺ — Painel administrativo</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<main id="login-view" class="login">
+  <form id="login-form" class="card">
+    <h1>IARA⁺⁺ <span>Painel administrativo</span></h1>
+    <label>Usuário
+      <input name="username" autocomplete="username" required>
+    </label>
+    <label>Senha
+      <input name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <p id="login-error" class="error" role="alert" hidden></p>
+    <button type="submit">Entrar</button>
+  </form>
+</main>
+
+<div id="app-view" hidden>
+  <header class="topbar">
+    <strong>IARA⁺⁺ · Painel</strong>
+    <nav id="tabs" aria-label="Recursos"></nav>
+    <button id="logout" type="button" class="ghost">Sair</button>
+  </header>
+
+  <main class="content">
+    <section id="list-view">
+      <div class="bar">
+        <h2 id="list-title"></h2>
+        <button id="new-item" type="button">Novo</button>
+      </div>
+      <p id="list-status" class="muted" role="status"></p>
+      <div class="table-wrap">
+        <table id="table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="form-view" hidden>
+      <h2 id="form-title"></h2>
+      <form id="item-form" class="card">
+        <div id="fields"></div>
+        <p id="form-error" class="error" role="alert" hidden></p>
+        <div class="actions">
+          <button type="submit">Salvar</button>
+          <button id="cancel" type="button" class="ghost">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<p id="toast" role="status" hidden></p>
+
+<script src="admin.js"></script>
+</body>
+</html>

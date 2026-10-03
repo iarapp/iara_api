@@ -160,23 +160,23 @@ describe('ProjectsService', () => {
   describe('create', () => {
     it('should create a new project', async () => {
 
-      const filteredProject = {
+      const newProject = {
         title: 'Atlas Digital',
         description: 'Plataforma para organização e consulta de documentos digitais.',
-        category: 'Tecnologia',
         year: 2024,
+        researchId: 1,
         repository: 'https://github.com/example/atlas-digital',
         featured: true,
       };
 
       const createdProject = {
         id: 1,
-        ...filteredProject,
+        ...newProject,
       }
 
       prismaMock.project.create.mockResolvedValue(createdProject);
 
-      const result = await service.create(filteredProject);
+      const result = await service.create(newProject);
 
       expect(result).toEqual(createdProject);
 
@@ -184,29 +184,56 @@ describe('ProjectsService', () => {
         .toHaveBeenCalledTimes(1);
 
       expect(prismaMock.project.create)
-        .toHaveBeenCalledWith({ data: filteredProject });
+        .toHaveBeenCalledWith({
+          data: {
+            title: newProject.title,
+            description: newProject.description,
+            year: newProject.year,
+            repository: newProject.repository,
+            featured: newProject.featured,
+            research: { connect: { id: 1 } },
+            members: undefined,
+          },
+        });
+    });
+
+    it('should link the given members when creating a project', async () => {
+
+      prismaMock.project.create.mockResolvedValue({ id: 1 });
+
+      await service.create({
+        title: 'Atlas Digital',
+        description: 'Plataforma.',
+        year: 2024,
+        researchId: 1,
+        membersId: [3, 4],
+      });
+
+      expect(prismaMock.project.create.mock.calls[0][0].data.members)
+        .toEqual({
+          create: [
+            { member: { connect: { id: 3 } } },
+            { member: { connect: { id: 4 } } },
+          ],
+        });
     });
 
     describe('update', () => {
       it('should update a project', async () => {
 
-        const filteredProject = {
+        const changes = {
           title: 'Perseu Digital',
-          description: 'Plataforma para organização e consulta de documentos digitais.',
-          category: 'Tecnologia',
-          year: 2024,
-          repository: 'https://github.com/example/perceu-digital',
-          featured: true,
+          year: 2025,
         };
 
         const updatedProject = {
           id: 1,
-          ...filteredProject,
+          ...changes,
         }
         
         prismaMock.project.update.mockResolvedValue(updatedProject);
 
-        const result = await service.update(1, filteredProject);
+        const result = await service.update(1, changes);
 
         expect(result).toEqual(updatedProject);
 
@@ -216,8 +243,31 @@ describe('ProjectsService', () => {
         expect(prismaMock.project.update)
           .toHaveBeenCalledWith({
             where: { id: 1 },
-            data: filteredProject
+            data: {
+              title: 'Perseu Digital',
+              description: undefined,
+              year: 2025,
+              repository: undefined,
+              featured: undefined,
+              research: undefined,
+              members: undefined,
+            }
           });
+      });
+
+      it('should replace the linked members when membersId is sent', async () => {
+
+        prismaMock.project.update.mockResolvedValue({ id: 1 });
+
+        await service.update(1, { researchId: 2, membersId: [5] });
+
+        const { data } = prismaMock.project.update.mock.calls[0][0];
+
+        expect(data.research).toEqual({ connect: { id: 2 } });
+        expect(data.members).toEqual({
+          deleteMany: {},
+          create: [{ member: { connect: { id: 5 } } }],
+        });
       });
 
       describe('delete', () => {

@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { CreateMemberDto } from './dto/create-member.dto';
+import { UpdateMemberDto } from './dto/update-member.dto';
 
 @Injectable()
 export class MembersService {
@@ -35,18 +37,32 @@ export class MembersService {
     };
   }
 
-  async create(data: any) {
+  async create(data: CreateMemberDto) {
     return this.prisma.member.create({
-      data,
+      data: {
+        name: data.name,
+        academicLevel: data.academicLevel,
+        entryYear: data.entryYear,
+        role: data.role,
+        linkedin: data.linkedin,
+        lattes: data.lattes,
+      },
     });
   }
 
-  async update(id: number, data: any) {
+  async update(id: number, data: UpdateMemberDto) {
     return this.prisma.member.update({
       where: {
         id,
       },
-      data,
+      data: {
+        name: data.name,
+        academicLevel: data.academicLevel,
+        entryYear: data.entryYear,
+        role: data.role,
+        linkedin: data.linkedin,
+        lattes: data.lattes,
+      },
     });
   }
 

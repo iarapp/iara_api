@@ -1,4 +1,5 @@
-import { Module } from '@nestjs/common';
+import { Module, ValidationPipe } from '@nestjs/common';
+import { APP_PIPE } from '@nestjs/core';
 import { MembersModule } from './members/members.module';
 import { ProjectsModule } from './projects/projects.module';
 
@@ -8,18 +9,31 @@ import { PrismaModule } from './prisma/prisma.module';
 import { CoordinatorsModule } from './coordinators/coordinators.module';
 import { ResearchModule } from './researches/researches.module';
 import { NewsModule } from './news/news.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
     MembersModule,
-    ProjectsModule, 
+    ProjectsModule,
     CoordinatorsModule,
     ResearchModule,
     PrismaModule,
     ConfigModule.forRoot({
       isGlobal: true,
+      ignoreEnvFile: process.env.NODE_ENV === 'test',
     }),
     NewsModule,
-  ]
+    AuthModule,
+  ],
+  providers: [
+    {
+      provide: APP_PIPE,
+      useValue: new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    },
+  ],
 })
 export class AppModule {}

@@ -1,11 +1,15 @@
 import {
+  ArrayUnique,
+  IsArray,
   IsBoolean,
   IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
-  IsArray
+  IsUrl,
 } from 'class-validator';
+
+import { HTTP_URL } from '../../common/validation';
 
 export class CreateProjectDto {
 
@@ -17,22 +21,23 @@ export class CreateProjectDto {
     @IsNotEmpty()
     description!: string;
 
-    @IsString()
-    @IsNotEmpty()
-    category!: string;
-
     @IsInt()
     year!: number;
 
-    @IsString()
+    @IsInt()
+    researchId!: number;
+
+    @IsUrl(HTTP_URL)
     @IsOptional()
     repository?: string;
 
     @IsBoolean()
-    featured!: boolean;
+    @IsOptional()
+    featured?: boolean;
 
     @IsOptional()
     @IsArray()
+    @ArrayUnique()
     @IsInt({ each: true })
-    membersId!: number[];
+    membersId?: number[];
 };
