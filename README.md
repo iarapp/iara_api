@@ -194,7 +194,7 @@ News                          (sem relações)
 | `Research`       | `id`, `title` | Linha de pesquisa. |
 | `Project`        | `id`, `researchId`, `title`, `description`, `year`, `repository?`, `featured` (padrão `false`) | Todo projeto pertence a uma pesquisa. |
 | `MemberProject`  | `memberId`, `projectId` (PK composta) | Membros de um projeto. |
-| `MemberResearch` | `memberId`, `researchId` (PK composta) | Membros de uma pesquisa. **Nenhum endpoint escreve nesta tabela** (veja "Problemas conhecidos"). |
+| `MemberResearch` | `memberId`, `researchId` (PK composta) | Membros de uma pesquisa. Gravada pelo campo `researchesId` de `POST`/`PATCH /members`. |
 | `News`           | `id`, `title`, `summary`, `category`, `publishedAt` (DateTime), `image?` | |
 
 Os IDs são inteiros autoincrementais. As chaves estrangeiras usam `ON DELETE RESTRICT`, sem cascata: um membro, projeto ou pesquisa com registros dependentes **não pode ser excluído** enquanto esses vínculos existirem.
@@ -343,7 +343,7 @@ Base: `http://localhost:3000`. Os bodies são JSON (`Content-Type: application/j
 | -------- | -------- |
 | `GET`/`PATCH`/`PUT`/`DELETE` com ID inexistente | `404`. |
 | Excluir um registro com dependentes (FK `RESTRICT`) | `409`. |
-| Criar ou vincular com ID relacionado inexistente (`researchId`, `memberId`, `membersId`) | `400`. |
+| Criar ou vincular com ID relacionado inexistente (`researchId`, `memberId`, `membersId`, `researchesId`) | `400`. |
 | `memberId` repetido em `Coordinator` | `409`. |
 | Body inválido ou com campos extras | `400` com `message: string[]`. |
 | Escrita sem token ou com token inválido | `401`. |
@@ -372,8 +372,8 @@ TOKEN=$(curl -s -X POST localhost:3000/auth/login \
 | GET    | `/members/name?name=X`    | Membros cujo `name` é **exatamente** igual a `X` (com distinção de maiúsculas/minúsculas). Devolve um array. |
 | GET    | `/members/:id`            | Um membro, com `researches` **achatado** num array de objetos `Research`. A tabela de junção não aparece. |
 | GET    | `/members/:id/researches` | Pesquisas do membro (array de `Research`). |
-| POST 🔒   | `/members`             | Cria um membro. |
-| PATCH 🔒  | `/members/:id`         | Atualização parcial. |
+| POST 🔒   | `/members`             | Cria um membro e, se vier `researchesId`, vincula-o às linhas de pesquisa informadas (que já precisam existir). |
+| PATCH 🔒  | `/members/:id`         | Atualização parcial. `researchesId` segue a mesma semântica de `membersId` em projetos: ausente mantém, presente (inclusive `[]`) substitui. |
 | DELETE 🔒 | `/members/:id`         | Remove. Responde `409` se o membro for coordenador ou estiver ligado a projetos ou pesquisas. |
 
 Body:
@@ -501,14 +501,12 @@ O que o painel faz:
 
 - **Login** em `/auth/login`. O token vai para o `sessionStorage` (chave `iara-admin-token`) e some quando a aba fecha. Sem `sessionStorage`, a sessão dura até a página recarregar.
 - **Abas** para Notícias, Membros, Coordenação, Projetos e Pesquisas, com listagem em tabela, criação, edição e exclusão (com confirmação).
-- **Lookups:** campos de relação (`memberId`, `researchId`, `membersId`) viram `<select>` preenchido por `GET /members` e `GET /researches`, e as tabelas mostram o nome no lugar do ID.
+- **Lookups:** campos de relação (`memberId`, `researchId`, `membersId`, `researchesId`) viram `<select>` preenchido por `GET /members` e `GET /researches`, e as tabelas mostram o nome no lugar do ID.
 - **Particularidades de cada recurso** já resolvidas no código: `PUT` em pesquisas e `DELETE /projects/:id/delete` em projetos.
-- **Edição:** apagar um campo opcional envia `null` e limpa o valor no banco. No multiselect de membros do projeto, **deixar sem seleção mantém** a lista atual e selecionar **substitui** a lista.
+- **Edição:** apagar um campo opcional envia `null` e limpa o valor no banco. Nos multiselects (membros do projeto, pesquisas do membro), **deixar sem seleção mantém** a lista atual e selecionar **substitui** a lista.
 - **Datas:** `publishedAt` usa `datetime-local` no fuso do navegador e é convertida para ISO/UTC no envio.
 - **Erros:** um `401` fora do login devolve à tela de login ("Sua sessão expirou"), `429` mostra "Muitas tentativas", e as mensagens de validação da API aparecem no formulário.
 - **Sair** só apaga o token local. Não há revogação no servidor: o JWT continua válido até expirar.
-
-O que o painel **não** faz: gerenciar vínculos membro ↔ pesquisa (`MemberResearch`), porque a API não oferece endpoint para isso.
 
 ---
 
@@ -582,8 +580,8 @@ Lista do que o código faz hoje e que pode surpreender quem chega ao projeto:
 
 1. **Bancos antigos e a migration `sync_schema`.** A migration `init` estava defasada em relação ao schema; a `*_sync_schema` alinha os dois (renomeia `Member.entryAt` → `entryYear` preservando os dados, remove `Project.category` e cria `Project.researchId` obrigatório com FK). Em um banco que **já tem projetos**, ela falha, porque `researchId` não tem valor padrão: vincule os projetos a uma pesquisa ou ajuste o SQL antes de aplicar. Se o banco foi criado com `prisma db push` (e não por migrations), marque as migrations como aplicadas com `npx prisma migrate resolve --applied <nome> --config prisma7.config.ts` em vez de rodar `migrate deploy`.
 2. **Rotas fora do padrão:** `PUT /researches/:id`, quando o resto usa `PATCH`, e `DELETE /projects/:id/delete`, quando o resto usa `DELETE /recurso/:id`.
-3. **Sem cascata nas exclusões.** Para excluir um membro, primeiro desfaça os vínculos: coordenação, projetos (edite o projeto com outro `membersId`) e pesquisas (por enquanto, só direto no banco). Enquanto houver vínculo, a API responde `409`.
-4. **Nenhum endpoint para `MemberResearch`.** Membros ↔ pesquisas são lidos (`/members/:id/researches`, `/researches/:id/members`), mas só podem ser gravados direto no banco (por exemplo, com `prisma studio`).
+3. **Sem cascata nas exclusões.** Para excluir um membro, primeiro desfaça os vínculos: coordenação, projetos (edite o projeto com outro `membersId`) e pesquisas (edite o membro com `researchesId: []`). Enquanto houver vínculo, a API responde `409`.
+4. **O painel não mostra as pesquisas atuais ao editar um membro** (nem os membros atuais ao editar um projeto): a listagem não traz os vínculos, então o multiselect abre vazio. Deixar vazio mantém os vínculos, mas não há como zerar a lista pelo painel; para isso, envie `researchesId: []` (ou `membersId: []`) pela API.
 5. **As buscas por nome são inconsistentes:** `/members/name` usa igualdade exata com distinção de maiúsculas, enquanto `coordinators.findByName` usa `contains` sem distinção de maiúsculas e devolve só o primeiro resultado. `/members/name` sem `?name=` devolve todos os membros.
 6. **As listagens não têm ordenação nem paginação.** Elas devolvem tudo, na ordem que o banco escolher.
 7. **O nome do config do Prisma não é o padrão** (`prisma7.config.ts`), por isso é preciso passar `--config` em todo comando do CLI. O arquivo importa `dotenv/config`, mas o `dotenv` não está declarado no `package.json`: hoje ele vem como dependência transitiva.

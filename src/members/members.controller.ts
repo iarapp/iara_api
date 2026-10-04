@@ -50,7 +50,10 @@ export class MembersController {
         return this.service.findByName(name);
     };
 
-    @ApiOperation({ summary: 'Cria um membro' })
+    @ApiOperation({
+        summary: 'Cria um membro',
+        description: 'Se vier `researchesId`, vincula o membro às linhas de pesquisa informadas, que já precisam existir.',
+    })
     @ApiCreatedResponse({ type: Member })
     @ApiValidationError()
     @ApiWrite()
@@ -75,7 +78,10 @@ export class MembersController {
         return orNotFound(await this.service.findOne(id));
     };
 
-    @ApiOperation({ summary: 'Atualiza parcialmente um membro' })
+    @ApiOperation({
+        summary: 'Atualiza parcialmente um membro',
+        description: '`researchesId` ausente mantém as pesquisas; presente (inclusive `[]`) substitui a lista.',
+    })
     @ApiIdParam()
     @ApiNotFound()
     @ApiOkResponse({ type: Member })

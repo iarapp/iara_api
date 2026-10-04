@@ -70,13 +70,34 @@ input, textarea, select {
   width: 100%;
 }
 textarea { min-height: 96px; resize: vertical; }
-select[multiple] { min-height: 120px; }
 input:focus, textarea:focus, select:focus, button:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 1px;
 }
 label.check { display: flex; align-items: center; gap: 8px; }
 label.check input { width: auto; }
+
+.field { display: grid; gap: 6px; font-size: 14px; }
+.field .hint { color: var(--muted); font-size: 13px; }
+.field-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-weight: 600; }
+.multi-count { font-weight: 400; font-size: 13px; color: var(--muted); }
+.multi {
+  max-height: 200px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 0;
+}
+.multi label.check {
+  font-weight: 400;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.multi label.check:hover { background: var(--surface); }
+.multi label.check:has(input:checked) { color: var(--primary); }
+.multi-empty { margin: 0; padding: 6px 10px; color: var(--muted); }
 
 button {
   font: inherit;

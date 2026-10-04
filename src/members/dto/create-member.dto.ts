@@ -1,5 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IsInt, IsNotEmpty, IsOptional, IsString, IsUrl } from "class-validator"; 
+import {
+    ArrayUnique,
+    IsArray,
+    IsInt,
+    IsNotEmpty,
+    IsOptional,
+    IsString,
+    IsUrl,
+} from "class-validator";
 
 import { HTTP_URL } from "../../common/validation";
 
@@ -46,4 +54,19 @@ export class CreateMemberDto {
     @IsUrl(HTTP_URL)
     @IsOptional()
     lattes?: string;
+
+    @ApiPropertyOptional({
+        type: 'integer',
+        isArray: true,
+        uniqueItems: true,
+        description:
+            'IDs das linhas de pesquisa (já cadastradas) do membro. No PATCH: ausente mantém ' +
+            'as pesquisas atuais; presente (inclusive `[]`) substitui a lista inteira.',
+        example: [1, 2],
+    })
+    @IsOptional()
+    @IsArray()
+    @ArrayUnique()
+    @IsInt({ each: true })
+    researchesId?: number[];
 }

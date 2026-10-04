@@ -46,6 +46,11 @@ export class MembersService {
         role: data.role,
         linkedin: data.linkedin,
         lattes: data.lattes,
+        researches: data.researchesId && {
+          create: data.researchesId.map((researchId) => ({
+            research: { connect: { id: researchId } },
+          })),
+        },
       },
     });
   }
@@ -62,6 +67,12 @@ export class MembersService {
         role: data.role,
         linkedin: data.linkedin,
         lattes: data.lattes,
+        researches: data.researchesId && {
+          deleteMany: {},
+          create: data.researchesId.map((researchId) => ({
+            research: { connect: { id: researchId } },
+          })),
+        },
       },
     });
   }

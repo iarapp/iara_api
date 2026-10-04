@@ -34,6 +34,10 @@ const RESOURCES = {
       { name: 'role', label: 'Função', type: 'text' },
       { name: 'linkedin', label: 'LinkedIn', type: 'url' },
       { name: 'lattes', label: 'Currículo Lattes', type: 'url' },
+      {
+        name: 'researchesId', label: 'Linhas de pesquisa', type: 'multiselect', source: 'researches',
+        hint: 'Na edição, deixe sem seleção para manter as pesquisas atuais; selecionar substitui a lista.',
+      },
     ],
   },
   coordinators: {
@@ -273,7 +277,38 @@ function renderTable(config) {
 
 /* ---------- formulário ---------- */
 
+function countLabel(n) {
+  return n === 1 ? '1 selecionado' : `${n} selecionados`;
+}
+
+/* Lista de caixas de seleção numa área com rolagem, no lugar do <select multiple>. */
+function buildMultiselect(field) {
+  const options = state.lookups[field.source] || [];
+  const titleId = `field-${field.name}`;
+  const count = el('span', { class: 'multi-count', text: countLabel(0), 'aria-live': 'polite' });
+
+  const update = () => {
+    count.textContent = countLabel(box.querySelectorAll('input:checked').length);
+  };
+
+  const box = el('div', { class: 'multi', role: 'group', 'aria-labelledby': titleId },
+    options.length
+      ? options.map((opt) => el('label', { class: 'check' }, [
+        el('input', { type: 'checkbox', name: field.name, value: String(opt.id), onchange: update }),
+        opt[LOOKUP_LABEL[field.source]],
+      ]))
+      : [el('p', { class: 'multi-empty', text: 'Nenhum registro cadastrado.' })]);
+
+  return el('div', { class: 'field' }, [
+    el('div', { class: 'field-head' }, [el('span', { id: titleId, text: field.label }), count]),
+    box,
+    field.hint ? el('span', { class: 'hint', text: field.hint }) : '',
+  ]);
+}
+
 function buildField(field, item) {
+  if (field.type === 'multiselect') return buildMultiselect(field);
+
   const value = item ? item[field.name] : undefined;
   const common = { name: field.name, required: field.required };
   let input;
@@ -283,14 +318,14 @@ function buildField(field, item) {
   } else if (field.type === 'checkbox') {
     input = el('input', { type: 'checkbox', name: field.name, checked: Boolean(value) });
     return el('label', { class: 'check' }, [input, field.label]);
-  } else if (field.type === 'select' || field.type === 'multiselect') {
+  } else if (field.type === 'select') {
     const options = (state.lookups[field.source] || []).map((opt) => el('option', {
       value: String(opt.id),
       text: opt[LOOKUP_LABEL[field.source]],
-      selected: field.type === 'select' && opt.id === value,
+      selected: opt.id === value,
     }));
-    if (field.type === 'select') options.unshift(el('option', { value: '', text: 'Selecione…' }));
-    input = el('select', { ...common, multiple: field.type === 'multiselect' }, options);
+    options.unshift(el('option', { value: '', text: 'Selecione…' }));
+    input = el('select', common, options);
   } else {
     const type = { datetime: 'datetime-local', number: 'number', url: 'url' }[field.type] || 'text';
     const shown = field.type === 'datetime' ? toLocalInput(value) : (value ?? '');
@@ -318,15 +353,17 @@ function openForm(item) {
 function readForm(config, form, isEdit) {
   const body = {};
   config.fields.forEach((field) => {
+    if (field.type === 'multiselect') {
+      const ids = [...form.querySelectorAll(`input[name="${field.name}"]:checked`)]
+        .map((input) => Number(input.value));
+      if (ids.length || !isEdit) body[field.name] = ids;
+      return;
+    }
+
     const input = form.elements[field.name];
 
     if (field.type === 'checkbox') {
       body[field.name] = input.checked;
-      return;
-    }
-    if (field.type === 'multiselect') {
-      const ids = [...input.selectedOptions].map((o) => Number(o.value));
-      if (ids.length || !isEdit) body[field.name] = ids;
       return;
     }
 
