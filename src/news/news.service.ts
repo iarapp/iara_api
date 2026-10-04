@@ -21,13 +21,20 @@ export class NewsService {
     }
 
     async create(data: CreateNewsDto) {
-        return await this.prisma.news.create({data});
+        return await this.prisma.news.create({
+            data: { ...data, publishedAt: new Date(data.publishedAt) },
+        });
     };
 
     async update(id: number, data: UpdateNewsDto) {
         return await this.prisma.news.update({
             where: { id },
-            data: data,
+            data: {
+                ...data,
+                publishedAt: data.publishedAt === undefined
+                    ? undefined
+                    : new Date(data.publishedAt),
+            },
         });
     }
 

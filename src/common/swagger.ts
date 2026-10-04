@@ -2,7 +2,8 @@ import { applyDecorators } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
-  ApiInternalServerErrorResponse,
+  ApiConflictResponse,
+  ApiNotFoundResponse,
   ApiParam,
   ApiProperty,
   ApiPropertyOptional,
@@ -31,13 +32,19 @@ export const ApiIdParam = (description = 'ID numérico do registro') =>
 export const ApiValidationError = () =>
   ApiBadRequestResponse({
     description:
-      'Body ou parâmetros inválidos, ou campos não declarados no DTO',
+      'Body ou parâmetros inválidos, campos não declarados no DTO ou ID relacionado inexistente',
+    type: ApiErrorDto,
+  });
+
+export const ApiNotFound = () =>
+  ApiNotFoundResponse({
+    description: 'Nenhum registro com esse ID',
     type: ApiErrorDto,
   });
 
 /**
- * Escritas exigem `Authorization: Bearer <token>` (ver WriteGuard) e podem
- * falhar com 500 quando o Prisma rejeita a operação (ID inexistente, FK, unicidade).
+ * Escritas exigem `Authorization: Bearer <token>` (ver WriteGuard). Erros do
+ * banco são traduzidos pelo PrismaExceptionFilter (404, 400 ou 409).
  */
 export const ApiWrite = () =>
   applyDecorators(
@@ -46,10 +53,9 @@ export const ApiWrite = () =>
       description: 'Token de acesso ausente, inválido ou expirado',
       type: ApiErrorDto,
     }),
-    ApiInternalServerErrorResponse({
+    ApiConflictResponse({
       description:
-        'Erro do banco sem tratamento: registro inexistente, vínculo com ID inexistente, ' +
-        'violação de FK (dependentes) ou de unicidade',
+        'Violação de unicidade ou exclusão de registro que ainda possui vínculos',
       type: ApiErrorDto,
     }),
   );

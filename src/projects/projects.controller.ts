@@ -17,15 +17,12 @@ import {
     ApiTags,
 } from '@nestjs/swagger';
 
-import { ApiIdParam, ApiValidationError, ApiWrite } from '../common/swagger';
+import { orNotFound } from '../common/not-found';
+import { ApiIdParam, ApiNotFound, ApiValidationError, ApiWrite } from '../common/swagger';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { Project } from './entities/project.entity';
 import { ProjectsService } from './projects.service';
-
-const UNREACHABLE_ROUTE =
-    '⚠️ Inacessível hoje: a rota foi declarada depois de `GET /projects/:id`, ' +
-    'que captura a requisição e responde 400.';
 
 @ApiTags('projects')
 @Controller('projects')
@@ -41,18 +38,36 @@ export class ProjectsController {
         return this.service.findAll();
     };
 
-    @ApiOperation({
-        summary: 'Busca um projeto (sem relações)',
-        description: 'ID inexistente responde 200 com corpo vazio.',
-    })
+    @ApiOperation({ summary: 'Busca projetos pelo título exato' })
+    @ApiQuery({ name: 'title', example: 'Detector de X' })
+    @ApiOkResponse({ type: [Project] })
+    @Get("title")
+    findByTitle(
+        @Query("title") title: string
+    ) {
+        return this.service.findByTitle(title);
+    };
+
+    @ApiOperation({ summary: 'Busca os projetos de um membro pelo nome exato' })
+    @ApiQuery({ name: 'name', example: 'Ana Souza' })
+    @ApiOkResponse({ type: [Project] })
+    @Get("member")
+    findByMemberName(
+        @Query("name") memberName: string
+    ) {
+        return this.service.findByMemberName(memberName);
+    };
+
+    @ApiOperation({ summary: 'Busca um projeto (sem relações)' })
     @ApiIdParam()
+    @ApiNotFound()
     @ApiOkResponse({ type: Project })
     @ApiValidationError()
     @Get(":id")
-    findOne(
+    async findOne(
         @Param("id", ParseIntPipe) id: number
     ) {
-        return this.service.findOne(id);
+        return orNotFound(await this.service.findOne(id));
     };
 
     @ApiOperation({
@@ -70,36 +85,11 @@ export class ProjectsController {
     };
 
     @ApiOperation({
-        summary: 'Busca projetos pelo título exato',
-        description: UNREACHABLE_ROUTE,
-    })
-    @ApiQuery({ name: 'title', example: 'Detector de X' })
-    @ApiOkResponse({ type: [Project] })
-    @Get("title")
-    findByTitle(
-        @Query("title") title: string
-    ) {
-        return this.service.findByTitle(title);
-    };
-
-    @ApiOperation({
-        summary: 'Busca os projetos de um membro pelo nome exato',
-        description: UNREACHABLE_ROUTE,
-    })
-    @ApiQuery({ name: 'name', example: 'Ana Souza' })
-    @ApiOkResponse({ type: [Project] })
-    @Get("member")
-    findByMemberName(
-        @Query("name") memberName: string
-    ) {
-        return this.service.findByMemberName(memberName);
-    };
-
-    @ApiOperation({
         summary: 'Atualiza parcialmente um projeto',
         description: '`membersId` ausente mantém os membros; presente (inclusive `[]`) substitui a lista.',
     })
     @ApiIdParam()
+    @ApiNotFound()
     @ApiOkResponse({ type: Project })
     @ApiValidationError()
     @ApiWrite()
@@ -113,9 +103,10 @@ export class ProjectsController {
 
     @ApiOperation({
         summary: 'Remove um projeto',
-        description: 'Repare no sufixo `/delete`. Falha com 500 se houver membros vinculados.',
+        description: 'Repare no sufixo `/delete`. Responde 409 se houver membros vinculados.',
     })
     @ApiIdParam()
+    @ApiNotFound()
     @ApiOkResponse({ type: Project, description: 'Registro removido' })
     @ApiValidationError()
     @ApiWrite()
