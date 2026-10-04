@@ -4,6 +4,7 @@ API REST que alimenta o site do grupo **IARA⁺⁺**: membros, coordenação, li
 
 - **Leitura é pública.** Qualquer `GET` funciona sem autenticação, assim o front-end consome a API direto.
 - **Escrita é restrita.** `POST`, `PUT`, `PATCH` e `DELETE` pedem um token JWT, obtido com o login do único administrador configurado por variável de ambiente.
+- **Documentação interativa.** A especificação OpenAPI (Swagger) de todos os endpoints fica em `/docs` (JSON em `/docs-json`).
 
 ---
 
@@ -16,13 +17,14 @@ API REST que alimenta o site do grupo **IARA⁺⁺**: membros, coordenação, li
 5. [Banco de dados e Prisma](#banco-de-dados-e-prisma)
 6. [Autenticação e segurança](#autenticação-e-segurança)
 7. [Validação de entrada](#validação-de-entrada)
-8. [Referência dos endpoints](#referência-dos-endpoints)
-9. [Painel administrativo](#painel-administrativo)
-10. [Testes](#testes)
-11. [Scripts npm](#scripts-npm)
-12. [Deploy](#deploy)
-13. [Problemas conhecidos e armadilhas](#problemas-conhecidos-e-armadilhas)
-14. [Licença](#licença)
+8. [Documentação da API (Swagger)](#documentação-da-api-swagger)
+9. [Referência dos endpoints](#referência-dos-endpoints)
+10. [Painel administrativo](#painel-administrativo)
+11. [Testes](#testes)
+12. [Scripts npm](#scripts-npm)
+13. [Deploy](#deploy)
+14. [Problemas conhecidos e armadilhas](#problemas-conhecidos-e-armadilhas)
+15. [Licença](#licença)
 
 ---
 
@@ -38,6 +40,7 @@ API REST que alimenta o site do grupo **IARA⁺⁺**: membros, coordenação, li
 | Autenticação      | `@nestjs/jwt` (HS256) + senha com hash `scrypt` (`node:crypto`)            |
 | Rate limiting     | `@nestjs/throttler` (apenas no login)                                      |
 | Validação         | `class-validator` + `class-transformer` via `ValidationPipe` global        |
+| Documentação      | `@nestjs/swagger` (OpenAPI 3) com Swagger UI em `/docs`                    |
 | Configuração      | `@nestjs/config` (lê o `.env`)                                             |
 | Testes            | Vitest 4 + `@nestjs/testing` + Supertest                                   |
 | Lint/format       | ESLint 9 (flat config, `typescript-eslint` type-checked) + Prettier        |
@@ -61,9 +64,11 @@ API REST que alimenta o site do grupo **IARA⁺⁺**: membros, coordenação, li
 │   └── hash-password.ts      # Gera o ADMIN_PASSWORD_HASH
 ├── src/
 │   ├── main.ts               # Bootstrap: cria o app, chama setupApp, escuta na PORT
-│   ├── app.setup.ts          # trust proxy, CORS e arquivos estáticos do painel
+│   ├── app.setup.ts          # trust proxy, CORS, arquivos estáticos do painel e Swagger
+│   ├── swagger.ts            # DocumentBuilder e montagem do Swagger UI em /docs
 │   ├── app.module.ts         # Módulo raiz + ValidationPipe global
 │   ├── common/validation.ts  # Opções compartilhadas de @IsUrl (só http/https)
+│   ├── common/swagger.ts     # Decorators compartilhados do Swagger (ApiWrite, ApiIdParam...)
 │   ├── auth/                 # Login, guard global de escrita, hash de senha
 │   ├── prisma/               # PrismaService (PrismaClient + adapter pg)
 │   ├── members/              # CRUD de membros
@@ -80,7 +85,7 @@ API REST que alimenta o site do grupo **IARA⁺⁺**: membros, coordenação, li
 └── .agents/ .claude/ .windsurf/ skills-lock.json   # Skills do Prisma para agentes de IA
 ```
 
-Cada recurso segue o padrão Nest: `*.module.ts` → `*.controller.ts` (rotas) → `*.service.ts` (acesso ao Prisma) → `dto/` (validação), com testes em `__test__/`.
+Cada recurso segue o padrão Nest: `*.module.ts` → `*.controller.ts` (rotas) → `*.service.ts` (acesso ao Prisma) → `dto/` (validação e schema de entrada) → `entities/` (schema de resposta no Swagger), com testes em `__test__/`.
 
 O `tsconfig.build.json` tira dos builds de produção os arquivos `*spec.ts` e as pastas `__test__`.
 
@@ -125,6 +130,7 @@ Na inicialização, o console mostra:
 ```
 🚀 API rodando em http://localhost:3000
 🔐 Painel administrativo em http://localhost:3000/admin/
+📚 Documentação (Swagger) em http://localhost:3000/docs
 ```
 
 > **Sobre o `--config`:** o arquivo de configuração do Prisma se chama `prisma7.config.ts`, e não `prisma.config.ts`, que é o nome que o CLI procura sozinho. Por isso todo comando do Prisma CLI precisa de `--config prisma7.config.ts`. Outra saída é renomear o arquivo para `prisma.config.ts`.
@@ -293,7 +299,41 @@ Detalhes que valem para todos os recursos:
 
 ---
 
+## Documentação da API (Swagger)
+
+A API publica uma especificação **OpenAPI 3** gerada pelo `@nestjs/swagger` a partir dos controllers, DTOs e entidades:
+
+| Rota         | Conteúdo |
+| ------------ | -------- |
+| `/docs`      | Swagger UI: navegação por recurso, schemas e "Try it out". |
+| `/docs-json` | Especificação em JSON, para importar no Postman/Insomnia ou gerar clientes. |
+
+A documentação é montada em `setupSwagger` (`src/swagger.ts`), chamado pelo `setupApp`, e fica sempre ligada. A versão exibida vem do `package.json`.
+
+### Testando escritas pela interface
+
+1. Abra `POST /auth/login`, clique em **Try it out** e envie `{ "username", "password" }`.
+2. Copie o `accessToken` da resposta.
+3. Clique em **Authorize** (esquema `bearer`) e cole o token, sem o prefixo `Bearer`.
+
+Rotas de escrita aparecem com cadeado; os `GET` e o login ficam abertos, espelhando o `WriteGuard`. O token fica só na memória da página e some ao recarregar.
+
+### Como documentar um endpoint novo
+
+- **Controller:** `@ApiTags('<recurso>')` na classe; em cada handler, `@ApiOperation({ summary })` e o tipo de resposta (`@ApiOkResponse({ type })` / `@ApiCreatedResponse({ type })`).
+- **Decorators compartilhados** (`src/common/swagger.ts`):
+  - `@ApiWrite()`: cadeado bearer + respostas `401` e `500` (erros do Prisma sem tratamento). Use em toda rota protegida pelo `WriteGuard`.
+  - `@ApiValidationError()`: resposta `400` com o formato de erro do `ValidationPipe`.
+  - `@ApiIdParam()`: parâmetro `:id` numérico.
+- **DTOs de entrada:** `@ApiProperty` / `@ApiPropertyOptional` ao lado dos decorators do `class-validator`. Campos opcionais que aceitam `null` levam `nullable: true`. Nos DTOs de update, importe o `PartialType` de **`@nestjs/swagger`** (e não de `@nestjs/mapped-types`), para o schema herdar as propriedades.
+- **Respostas:** classes em `src/<recurso>/entities/` descrevendo o que o Prisma devolve. Use `type` explícito em campos anuláveis (`type: String, nullable: true`) e em inteiros (`type: 'integer'`).
+- Rotas novas entram na contagem de `src/__test__/swagger.spec.ts`: atualize o número esperado.
+
+---
+
 ## Referência dos endpoints
+
+> A referência completa e interativa está no **Swagger UI em [`/docs`](http://localhost:3000/docs)** (veja [Documentação da API](#documentação-da-api-swagger)). As tabelas abaixo resumem as rotas e os comportamentos que o Swagger não mostra bem.
 
 Base: `http://localhost:3000`. Os bodies são JSON (`Content-Type: application/json`). 🔒 = exige `Authorization: Bearer <token>`.
 
@@ -447,6 +487,8 @@ Body:
 | Método | Rota       | Descrição |
 | ------ | ---------- | --------- |
 | GET    | `/admin/`  | Painel administrativo (arquivos estáticos de `admin/`). |
+| GET    | `/docs`      | Swagger UI. |
+| GET    | `/docs-json` | Especificação OpenAPI 3 em JSON. |
 
 Nenhuma rota responde em `/`, que devolve `404`.
 
@@ -495,6 +537,7 @@ O que existe:
   - painel servido com CSP e assets com o `Content-Type` correto;
   - a sexta tentativa de login é bloqueada (`429`) e o `GET` continua livre;
   - a API não sobe sem `JWT_SECRET` ou com segredo curto.
+- **`src/__test__/swagger.spec.ts`**: confere que `/docs` responde, que os 33 endpoints estão documentados e que só as escritas (fora o login) pedem bearer.
 - **`test/app.e2e-spec.ts`**: herdado do template do Nest. Espera `GET /` → `"Hello World!"`, rota que não existe mais, e precisa de banco real. **Está desatualizado** e o Vitest não o pega (o padrão `*.spec.ts` não casa com `*.e2e-spec.ts`).
 
 Nenhum teste precisa de banco: todos mockam o Prisma.
@@ -545,7 +588,7 @@ Lista do que o código faz hoje e que pode surpreender quem chega ao projeto:
    - `Project.featured` sem valor padrão.
 
    Um banco criado só com `migrate deploy` fica incompatível com o client gerado. Para corrigir, rode `npx prisma migrate dev --name sync-schema --config prisma7.config.ts` e versione a nova migration.
-2. **Rotas de busca inacessíveis.** `GET /coordinators/name`, `GET /projects/title` e `GET /projects/member` foram declaradas **depois** de `GET /:id` no controller. O Express casa `/:id` primeiro e o `ParseIntPipe` responde `400`. A correção é mover essas rotas para antes de `@Get(':id')`, como já está feito em `MembersController`. Os testes unitários de controller chamam os métodos direto e não detectam o problema.
+2. **Rotas de busca inacessíveis.** `GET /coordinators/name`, `GET /projects/title` e `GET /projects/member` foram declaradas **depois** de `GET /:id` no controller. O Express casa `/:id` primeiro e o `ParseIntPipe` responde `400`. A correção é mover essas rotas para antes de `@Get(':id')`, como já está feito em `MembersController`. Os testes unitários de controller chamam os métodos direto e não detectam o problema. No Swagger, essas três rotas aparecem com um aviso ⚠️ na descrição.
 3. **Rotas fora do padrão:** `PUT /researches/:id`, quando o resto usa `PATCH`, e `DELETE /projects/:id/delete`, quando o resto usa `DELETE /recurso/:id`.
 4. **Sem `404` e sem tratamento de erros do Prisma.** `GET` de ID inexistente → `200` com corpo vazio. Update ou delete de ID inexistente, violação de FK ou de unicidade → `500`.
 5. **Sem cascata nas exclusões.** Para excluir um membro, primeiro desfaça os vínculos: coordenação, projetos (edite o projeto com outro `membersId`) e pesquisas (por enquanto, só direto no banco).

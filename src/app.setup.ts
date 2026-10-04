@@ -4,6 +4,8 @@ import { ConfigService } from '@nestjs/config';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import type { Response } from 'express';
 
+import { setupSwagger } from './swagger';
+
 export const ADMIN_DIR = join(__dirname, '..', 'admin');
 
 const ADMIN_CSP = [
@@ -47,6 +49,8 @@ export function setupApp(app: NestExpressApplication) {
       res.setHeader('Referrer-Policy', 'no-referrer');
     },
   });
+
+  setupSwagger(app);
 
   return app;
 }
