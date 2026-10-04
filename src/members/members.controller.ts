@@ -17,7 +17,8 @@ import {
     ApiTags,
 } from '@nestjs/swagger';
 
-import { ApiIdParam, ApiValidationError, ApiWrite } from '../common/swagger';
+import { orNotFound } from '../common/not-found';
+import { ApiIdParam, ApiNotFound, ApiValidationError, ApiWrite } from '../common/swagger';
 import { Research } from '../researches/entities/research.entity';
 import { MembersService } from './members.service';
 import { CreateMemberDto } from './dto/create-member.dto';
@@ -62,20 +63,21 @@ export class MembersController {
 
     @ApiOperation({
         summary: 'Busca um membro com suas pesquisas',
-        description: 'ID inexistente responde 200 com corpo vazio.',
     })
     @ApiIdParam()
+    @ApiNotFound()
     @ApiOkResponse({ type: MemberWithResearches })
     @ApiValidationError()
     @Get(':id')
-    findOne(
+    async findOne(
         @Param('id', ParseIntPipe) id: number
     ) {
-        return this.service.findOne(id);
+        return orNotFound(await this.service.findOne(id));
     };
 
     @ApiOperation({ summary: 'Atualiza parcialmente um membro' })
     @ApiIdParam()
+    @ApiNotFound()
     @ApiOkResponse({ type: Member })
     @ApiValidationError()
     @ApiWrite()
@@ -89,9 +91,10 @@ export class MembersController {
 
     @ApiOperation({
         summary: 'Remove um membro',
-        description: 'Falha com 500 se o membro for coordenador ou estiver ligado a projetos ou pesquisas.',
+        description: 'Responde 409 se o membro for coordenador ou estiver ligado a projetos ou pesquisas.',
     })
     @ApiIdParam()
+    @ApiNotFound()
     @ApiOkResponse({ type: Member, description: 'Registro removido' })
     @ApiValidationError()
     @ApiWrite()

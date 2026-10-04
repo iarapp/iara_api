@@ -15,7 +15,8 @@ import {
     ApiTags,
 } from '@nestjs/swagger';
 
-import { ApiIdParam, ApiValidationError, ApiWrite } from '../common/swagger';
+import { orNotFound } from '../common/not-found';
+import { ApiIdParam, ApiNotFound, ApiValidationError, ApiWrite } from '../common/swagger';
 import { Member } from '../members/entities/member.entity';
 import { Project } from '../projects/entities/project.entity';
 import { ResearchesService } from './researches.service';
@@ -39,16 +40,16 @@ export class ResearchesController {
 
     @ApiOperation({
         summary: 'Busca uma linha de pesquisa',
-        description: 'ID inexistente responde 200 com corpo vazio.',
     })
     @ApiIdParam()
+    @ApiNotFound()
     @ApiOkResponse({ type: Research })
     @ApiValidationError()
     @Get(':id')
-    findOne(
+    async findOne(
         @Param('id', ParseIntPipe) id: number
     ) {
-        return this.researchesService.findOne(id);
+        return orNotFound(await this.researchesService.findOne(id));
     }
 
     @ApiOperation({ summary: 'Cria uma linha de pesquisa' })
@@ -67,6 +68,7 @@ export class ResearchesController {
         description: 'Usa PUT (e não PATCH), mas aceita body parcial.',
     })
     @ApiIdParam()
+    @ApiNotFound()
     @ApiOkResponse({ type: Research })
     @ApiValidationError()
     @ApiWrite()
@@ -80,9 +82,10 @@ export class ResearchesController {
 
     @ApiOperation({
         summary: 'Remove uma linha de pesquisa',
-        description: 'Falha com 500 se ainda houver projetos ou membros vinculados.',
+        description: 'Responde 409 se ainda houver projetos ou membros vinculados.',
     })
     @ApiIdParam()
+    @ApiNotFound()
     @ApiOkResponse({ type: Research, description: 'Registro removido' })
     @ApiValidationError()
     @ApiWrite()

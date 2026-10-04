@@ -122,7 +122,7 @@ describe('NewsService', () => {
 
       expect(prismaMock.news.create).toHaveBeenCalledTimes(1);
       expect(prismaMock.news.create).toHaveBeenCalledWith({
-        data,
+        data: { ...data, publishedAt: new Date(data.publishedAt) },
       });
     });
 
@@ -148,8 +148,25 @@ describe('NewsService', () => {
       expect(result).toEqual(createdNews);
 
       expect(prismaMock.news.create).toHaveBeenCalledWith({
-        data,
+        data: { ...data, publishedAt: new Date(data.publishedAt) },
       });
+    });
+  });
+
+  it('should convert a date-only publishedAt to a Date', async () => {
+    prismaMock.news.create.mockResolvedValue({});
+
+    await service.create({
+      title: 'T',
+      summary: 'S',
+      category: 'C',
+      publishedAt: '2026-09-28',
+    });
+
+    expect(prismaMock.news.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        publishedAt: new Date('2026-09-28'),
+      }),
     });
   });
 

@@ -22,7 +22,8 @@ export function setupSwagger(app: INestApplication) {
         '- **Leitura é pública:** qualquer `GET` funciona sem autenticação.\n' +
         '- **Escrita é restrita:** `POST`, `PUT`, `PATCH` e `DELETE` exigem `Authorization: Bearer <token>`. ' +
         'Obtenha o token em `POST /auth/login` e use o botão **Authorize**.\n' +
-        '- `GET /recurso/:id` com ID inexistente responde `200` com corpo vazio.',
+        '- **Erros:** ID inexistente responde `404`, ID relacionado inexistente `400` ' +
+        'e unicidade ou exclusão de registro com vínculos `409`.',
     )
     .setVersion(packageVersion())
     .addBearerAuth(

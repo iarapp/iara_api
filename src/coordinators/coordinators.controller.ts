@@ -17,15 +17,12 @@ import {
     ApiTags,
 } from '@nestjs/swagger';
 
-import { ApiIdParam, ApiValidationError, ApiWrite } from '../common/swagger';
+import { orNotFound } from '../common/not-found';
+import { ApiIdParam, ApiNotFound, ApiValidationError, ApiWrite } from '../common/swagger';
 import { CoordinatorsService } from './coordinators.service';
 import { CreateCoordinatorDto } from './dto/create-coordinator.dto';
 import { UpdateCoordinatorDto } from './dto/update-coordinator.dto';
 import { Coordinator, CoordinatorWithMember } from './entities/coordinator.entity';
-
-const UNREACHABLE_ROUTE =
-    '⚠️ Inacessível hoje: a rota foi declarada depois de `GET /coordinators/:id`, ' +
-    'que captura a requisição e responde 400.';
 
 @ApiTags('coordinators')
 @Controller('coordinators')
@@ -40,19 +37,28 @@ export class CoordinatorsController {
     async findAll() {
         return await this.service.findAll();
     };
-    
+
     @ApiOperation({
-        summary: 'Busca um coordenador',
-        description: 'ID inexistente responde 200 com corpo vazio.',
+        summary: 'Busca o primeiro coordenador cujo membro contém o nome',
+        description: 'Busca sem distinção de maiúsculas/minúsculas, com o membro incluído. Sem resultado responde 200 com corpo vazio.',
     })
+    @ApiQuery({ name: 'name', example: 'Ana' })
+    @ApiOkResponse({ type: CoordinatorWithMember })
+    @Get("name")
+    async findByName(@Query("name") name: string) {
+        return this.service.findByName(name);
+    };
+
+    @ApiOperation({ summary: 'Busca um coordenador' })
     @ApiIdParam()
     @ApiOkResponse({ type: Coordinator })
+    @ApiNotFound()
     @ApiValidationError()
     @Get(":id")
     async findOne(
         @Param('id', ParseIntPipe) id: number
     ) {
-        return await this.service.findOne(id);
+        return orNotFound(await this.service.findOne(id));
     };
 
     @ApiOperation({
@@ -71,6 +77,7 @@ export class CoordinatorsController {
 
     @ApiOperation({ summary: 'Atualiza parcialmente um coordenador' })
     @ApiIdParam()
+    @ApiNotFound()
     @ApiOkResponse({ type: Coordinator })
     @ApiValidationError()
     @ApiWrite()
@@ -87,6 +94,7 @@ export class CoordinatorsController {
         description: 'Remove só o registro de coordenador; o membro continua.',
     })
     @ApiIdParam()
+    @ApiNotFound()
     @ApiOkResponse({ type: Coordinator, description: 'Registro removido' })
     @ApiValidationError()
     @ApiWrite()
@@ -95,16 +103,5 @@ export class CoordinatorsController {
         @Param('id', ParseIntPipe) id: number
     ) {
         return await this.service.delete(id);
-    };
-
-    @ApiOperation({
-        summary: 'Busca o primeiro coordenador cujo membro contém o nome',
-        description: `Busca sem distinção de maiúsculas/minúsculas, com o membro incluído.\n\n${UNREACHABLE_ROUTE}`,
-    })
-    @ApiQuery({ name: 'name', example: 'Ana' })
-    @ApiOkResponse({ type: CoordinatorWithMember })
-    @Get("name")
-    async findByName(@Query("name") name: string) {
-        return this.service.findByName(name);
     };
 };

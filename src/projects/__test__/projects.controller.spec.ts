@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { NotFoundException } from '@nestjs/common';
 import { describe, beforeEach, expect, it, vi } from 'vitest';
 
 import { ProjectsController } from '../projects.controller';
@@ -72,11 +73,17 @@ describe('ProjectsController', () => {
     });
 
     it('should convert id from string to number', async () => {
-      mockProjectsService.findOne.mockResolvedValue(null);
+      mockProjectsService.findOne.mockResolvedValue({ id: 42 });
 
       await controller.findOne(42);
 
       expect(mockProjectsService.findOne).toHaveBeenCalledWith(42);
+    });
+
+    it('should throw NotFoundException when the project does not exist', async () => {
+      mockProjectsService.findOne.mockResolvedValue(null);
+
+      await expect(controller.findOne(999)).rejects.toBeInstanceOf(NotFoundException);
     });
   });
 

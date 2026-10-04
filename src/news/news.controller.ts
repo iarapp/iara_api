@@ -2,7 +2,8 @@ import { NewsService } from './news.service';
 import { CreateNewsDto } from './dto/create-news.dto';
 import { UpdateNewsDto } from './dto/update-news.dto';
 import { News } from './entities/news.entity';
-import { ApiIdParam, ApiValidationError, ApiWrite } from '../common/swagger';
+import { orNotFound } from '../common/not-found';
+import { ApiIdParam, ApiNotFound, ApiValidationError, ApiWrite } from '../common/swagger';
 import { 
     Controller, 
     Get, 
@@ -36,16 +37,16 @@ export class NewsController {
 
     @ApiOperation({
         summary: 'Busca uma notícia',
-        description: 'ID inexistente responde 200 com corpo vazio.',
     })
     @ApiIdParam()
+    @ApiNotFound()
     @ApiOkResponse({ type: News })
     @ApiValidationError()
     @Get(':id')
-    findOne(
+    async findOne(
         @Param('id', ParseIntPipe) id: number
     ) {
-        return this.service.findOne(id);
+        return orNotFound(await this.service.findOne(id));
     }
 
     @ApiOperation({ summary: 'Cria uma notícia' })
@@ -61,6 +62,7 @@ export class NewsController {
 
     @ApiOperation({ summary: 'Atualiza parcialmente uma notícia' })
     @ApiIdParam()
+    @ApiNotFound()
     @ApiOkResponse({ type: News })
     @ApiValidationError()
     @ApiWrite()
@@ -74,6 +76,7 @@ export class NewsController {
 
     @ApiOperation({ summary: 'Remove uma notícia' })
     @ApiIdParam()
+    @ApiNotFound()
     @ApiOkResponse({ type: News, description: 'Registro removido' })
     @ApiValidationError()
     @ApiWrite()

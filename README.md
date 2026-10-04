@@ -58,7 +58,7 @@ API REST que alimenta o site do grupo **IARA⁺⁺**: membros, coordenação, li
 │   └── favicon.svg
 ├── prisma/
 │   ├── schema.prisma         # Modelos do banco
-│   └── migrations/           # Migrations SQL (veja "Problemas conhecidos")
+│   └── migrations/           # Migrations SQL
 ├── prisma7.config.ts         # Configuração do Prisma CLI (schema, migrations, DATABASE_URL)
 ├── scripts/
 │   └── hash-password.ts      # Gera o ADMIN_PASSWORD_HASH
@@ -78,7 +78,7 @@ API REST que alimenta o site do grupo **IARA⁺⁺**: membros, coordenação, li
 │   ├── news/                 # CRUD de notícias
 │   ├── generated/prisma/     # Prisma Client gerado (versionado no git)
 │   └── __test__/security.spec.ts  # Testes de integração de segurança
-├── test/                     # Teste e2e herdado do template (desatualizado)
+├── test/                     # Teste e2e contra banco real
 ├── vitest.config.ts
 ├── nest-cli.json
 ├── tsconfig.json / tsconfig.build.json
@@ -116,7 +116,6 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"
 
 # 5. Crie as tabelas no banco
 npx prisma migrate dev --config prisma7.config.ts
-#   (leia "Problemas conhecidos": a migration versionada está defasada em relação ao schema)
 
 # 6. Gere o Prisma Client (necessário sempre que o schema mudar)
 npx prisma generate --config prisma7.config.ts
@@ -322,7 +321,8 @@ Rotas de escrita aparecem com cadeado; os `GET` e o login ficam abertos, espelha
 
 - **Controller:** `@ApiTags('<recurso>')` na classe; em cada handler, `@ApiOperation({ summary })` e o tipo de resposta (`@ApiOkResponse({ type })` / `@ApiCreatedResponse({ type })`).
 - **Decorators compartilhados** (`src/common/swagger.ts`):
-  - `@ApiWrite()`: cadeado bearer + respostas `401` e `500` (erros do Prisma sem tratamento). Use em toda rota protegida pelo `WriteGuard`.
+  - `@ApiWrite()`: cadeado bearer + respostas `401` e `409`. Use em toda rota protegida pelo `WriteGuard`.
+  - `@ApiNotFound()`: resposta `404`. Use nas rotas que recebem `:id` de um registro (`GET`, `PATCH`/`PUT`, `DELETE`).
   - `@ApiValidationError()`: resposta `400` com o formato de erro do `ValidationPipe`.
   - `@ApiIdParam()`: parâmetro `:id` numérico.
 - **DTOs de entrada:** `@ApiProperty` / `@ApiPropertyOptional` ao lado dos decorators do `class-validator`. Campos opcionais que aceitam `null` levam `nullable: true`. Nos DTOs de update, importe o `PartialType` de **`@nestjs/swagger`** (e não de `@nestjs/mapped-types`), para o schema herdar as propriedades.
@@ -341,17 +341,16 @@ Base: `http://localhost:3000`. Os bodies são JSON (`Content-Type: application/j
 
 | Situação | Resposta |
 | -------- | -------- |
-| `GET /recurso/:id` com ID inexistente | `200` com **corpo vazio** (o service devolve `null`). Não há `404`. |
-| `PATCH`/`PUT`/`DELETE` com ID inexistente | `500 Internal Server Error` (erro `P2025` do Prisma sem tratamento). |
-| Excluir um registro com dependentes (FK `RESTRICT`) | `500` (erro `P2003` do Prisma sem tratamento). |
-| Criar ou vincular com ID relacionado inexistente | `500`. |
-| `memberId` repetido em `Coordinator` | `500` (violação de unicidade `P2002`). |
+| `GET`/`PATCH`/`PUT`/`DELETE` com ID inexistente | `404`. |
+| Excluir um registro com dependentes (FK `RESTRICT`) | `409`. |
+| Criar ou vincular com ID relacionado inexistente (`researchId`, `memberId`, `membersId`) | `400`. |
+| `memberId` repetido em `Coordinator` | `409`. |
 | Body inválido ou com campos extras | `400` com `message: string[]`. |
 | Escrita sem token ou com token inválido | `401`. |
 | `POST` bem-sucedido | `201` com o registro criado. |
 | `PATCH`/`PUT`/`DELETE` bem-sucedido | `200` com o registro atualizado ou removido. |
 
-Como não existe filtro de exceção para erros do Prisma, todo erro de banco chega ao cliente como `500` genérico.
+Os erros do Prisma são traduzidos pelo `PrismaExceptionFilter` (`src/common/prisma-exception.filter.ts`): `P2025` → `404` (ou `400` num `connect` com ID inexistente), `P2002`/`P2014` → `409`, `P2003` → `409` no `DELETE` e `400` nas outras operações. Qualquer outro erro do banco continua como `500`. As buscas `GET /recurso/:id/...` e por nome devolvem `[]` (ou corpo vazio, em `/coordinators/name`) quando não há resultado.
 
 ### Auth
 
@@ -375,7 +374,7 @@ TOKEN=$(curl -s -X POST localhost:3000/auth/login \
 | GET    | `/members/:id/researches` | Pesquisas do membro (array de `Research`). |
 | POST 🔒   | `/members`             | Cria um membro. |
 | PATCH 🔒  | `/members/:id`         | Atualização parcial. |
-| DELETE 🔒 | `/members/:id`         | Remove. Falha com `500` se o membro for coordenador ou estiver ligado a projetos ou pesquisas. |
+| DELETE 🔒 | `/members/:id`         | Remove. Responde `409` se o membro for coordenador ou estiver ligado a projetos ou pesquisas. |
 
 Body:
 
@@ -398,7 +397,7 @@ Body:
 | ------ | --------------------------- | --------- |
 | GET    | `/coordinators`             | Lista todos (sem o `member` incluído, só o `memberId`). |
 | GET    | `/coordinators/:id`         | Um coordenador. |
-| GET    | `/coordinators/name?name=X` | ⚠️ **Inacessível hoje:** a rota foi declarada depois de `/:id` e cai no `ParseIntPipe` → `400`. A ideia era devolver o **primeiro** coordenador cujo membro tem nome contendo `X` (sem distinção de maiúsculas), com `member` incluído. |
+| GET    | `/coordinators/name?name=X` | O **primeiro** coordenador cujo membro tem nome contendo `X` (sem distinção de maiúsculas), com `member` incluído. Sem resultado, `200` com corpo vazio. |
 | POST 🔒   | `/coordinators`          | Cria e conecta ao membro `memberId`. |
 | PATCH 🔒  | `/coordinators/:id`      | Atualização parcial (inclusive troca de `memberId`). |
 | DELETE 🔒 | `/coordinators/:id`      | Remove só o registro de coordenador. O membro continua. |
@@ -423,7 +422,7 @@ Body:
 | GET    | `/researches/:id/projects` | Projetos da pesquisa. |
 | POST 🔒   | `/researches`           | Cria. |
 | **PUT** 🔒 | `/researches/:id`      | Atualiza. **Repare que é `PUT`, não `PATCH`**, embora o DTO seja parcial. |
-| DELETE 🔒 | `/researches/:id`       | Remove. Falha com `500` se ainda houver projetos ou membros vinculados. |
+| DELETE 🔒 | `/researches/:id`       | Remove. Responde `409` se ainda houver projetos ou membros vinculados. |
 
 Body: `{ "title": "Visão computacional" }` (obrigatório na criação).
 
@@ -433,11 +432,11 @@ Body: `{ "title": "Visão computacional" }` (obrigatório na criação).
 | ------ | -------------------------- | --------- |
 | GET    | `/projects`                | Lista todos (sem relações). |
 | GET    | `/projects/:id`            | Um projeto (sem relações). |
-| GET    | `/projects/title?title=X`  | ⚠️ **Inacessível hoje** (declarada depois de `/:id` → `400`). Busca por título exato. |
-| GET    | `/projects/member?name=X`  | ⚠️ **Inacessível hoje** (declarada depois de `/:id` → `400`). Projetos de um membro pelo nome exato. |
+| GET    | `/projects/title?title=X`  | Busca por título exato. |
+| GET    | `/projects/member?name=X`  | Projetos de um membro pelo nome exato. |
 | POST 🔒   | `/projects`             | Cria, conecta à pesquisa e, se vier `membersId`, cria os vínculos com membros. |
 | PATCH 🔒  | `/projects/:id`         | Atualização parcial (veja a semântica de `membersId` abaixo). |
-| DELETE 🔒 | **`/projects/:id/delete`** | Remove. **Repare no sufixo `/delete`**, ao contrário dos outros recursos. Falha com `500` se houver membros vinculados. |
+| DELETE 🔒 | **`/projects/:id/delete`** | Remove. **Repare no sufixo `/delete`**, ao contrário dos outros recursos. Responde `409` se houver membros vinculados. |
 
 Body:
 
@@ -518,12 +517,11 @@ O que o painel **não** faz: gerenciar vínculos membro ↔ pesquisa (`MemberRes
 Os testes usam **Vitest** (`import { describe, it, vi } from 'vitest'`). Rode com:
 
 ```bash
-npx vitest run          # roda tudo uma vez
-npx vitest              # modo watch
+npm test                # roda tudo uma vez (vitest run)
+npm run test:watch      # modo watch
 npx vitest run src/auth # só uma pasta
+DATABASE_URL=postgresql://... npm run test:e2e   # e2e contra um banco descartável
 ```
-
-> ⚠️ **`npm test`, `npm run test:watch`, `npm run test:cov` e `npm run test:e2e` chamam o Jest**, que não sabe importar `vitest`, e as 13 suítes falham. Até os scripts do `package.json` passarem para o Vitest, use `npx vitest`.
 
 O que existe:
 
@@ -537,10 +535,11 @@ O que existe:
   - painel servido com CSP e assets com o `Content-Type` correto;
   - a sexta tentativa de login é bloqueada (`429`) e o `GET` continua livre;
   - a API não sobe sem `JWT_SECRET` ou com segredo curto.
+- **`src/__test__/errors.spec.ts`**: mapeamento dos erros do Prisma para `404`/`400`/`409` e, pelo HTTP, que as rotas de busca (`/coordinators/name`, `/projects/title`, `/projects/member`) não são capturadas por `/:id`.
 - **`src/__test__/swagger.spec.ts`**: confere que `/docs` responde, que os 33 endpoints estão documentados e que só as escritas (fora o login) pedem bearer.
-- **`test/app.e2e-spec.ts`**: herdado do template do Nest. Espera `GET /` → `"Hello World!"`, rota que não existe mais, e precisa de banco real. **Está desatualizado** e o Vitest não o pega (o padrão `*.spec.ts` não casa com `*.e2e-spec.ts`).
+- **`test/app.e2e-spec.ts`**: fluxo completo (criar, ler, buscar, erros 4xx, remover) contra um **PostgreSQL real** com as migrations aplicadas. Roda só com `npm run test:e2e` e é pulado quando `DATABASE_URL` não está definida. Use um banco descartável: o teste apaga o que cria, mas escreve no banco.
 
-Nenhum teste precisa de banco: todos mockam o Prisma.
+Fora o e2e, nenhum teste precisa de banco: todos mockam o Prisma.
 
 ---
 
@@ -556,7 +555,7 @@ Nenhum teste precisa de banco: todos mockam o Prisma.
 | `npm run lint`          | ESLint com `--fix` em `src`, `apps`, `libs` e `test`. |
 | `npm run format`        | Prettier em `src/**/*.ts` e `test/**/*.ts` (aspas simples, vírgula final). |
 | `npm run hash-password` | Gera o `ADMIN_PASSWORD_HASH` a partir do stdin. |
-| `npm test` e variações  | ⚠️ Chamam o Jest e falham hoje. Use `npx vitest run`. |
+| `npm test` e variações  | Vitest (veja [Testes](#testes)). `test:e2e` exige `DATABASE_URL`. |
 
 ---
 
@@ -565,7 +564,7 @@ Nenhum teste precisa de banco: todos mockam o Prisma.
 Checklist:
 
 1. `npm ci && npm run build`.
-2. Aplique o schema no banco de produção: `npx prisma migrate deploy --config prisma7.config.ts`. Gere antes uma migration nova que reflita o schema atual (veja "Problemas conhecidos").
+2. Aplique o schema no banco de produção: `npx prisma migrate deploy --config prisma7.config.ts`. Se o banco já tiver dados, leia antes o item sobre a migration `sync_schema` em "Problemas conhecidos".
 3. Leve **`dist/`, `admin/`, `node_modules/` e `package.json`** juntos. O painel é lido de `../admin` em relação a `dist/`.
 4. Defina as variáveis de ambiente de produção:
    - `JWT_SECRET` forte e exclusivo de produção;
@@ -581,25 +580,16 @@ Checklist:
 
 Lista do que o código faz hoje e que pode surpreender quem chega ao projeto:
 
-1. **A migration está defasada em relação ao `schema.prisma`.** A única migration (`20260910220208_init`) cria:
-   - `Member.entryAt`, enquanto o schema tem `entryYear`;
-   - `role`, `linkedin` e `lattes` como `NOT NULL`, enquanto no schema são opcionais;
-   - `Project.category`, que não existe no schema, e **nenhuma** coluna `researchId` nem FK `Project → Research`;
-   - `Project.featured` sem valor padrão.
-
-   Um banco criado só com `migrate deploy` fica incompatível com o client gerado. Para corrigir, rode `npx prisma migrate dev --name sync-schema --config prisma7.config.ts` e versione a nova migration.
-2. **Rotas de busca inacessíveis.** `GET /coordinators/name`, `GET /projects/title` e `GET /projects/member` foram declaradas **depois** de `GET /:id` no controller. O Express casa `/:id` primeiro e o `ParseIntPipe` responde `400`. A correção é mover essas rotas para antes de `@Get(':id')`, como já está feito em `MembersController`. Os testes unitários de controller chamam os métodos direto e não detectam o problema. No Swagger, essas três rotas aparecem com um aviso ⚠️ na descrição.
-3. **Rotas fora do padrão:** `PUT /researches/:id`, quando o resto usa `PATCH`, e `DELETE /projects/:id/delete`, quando o resto usa `DELETE /recurso/:id`.
-4. **Sem `404` e sem tratamento de erros do Prisma.** `GET` de ID inexistente → `200` com corpo vazio. Update ou delete de ID inexistente, violação de FK ou de unicidade → `500`.
-5. **Sem cascata nas exclusões.** Para excluir um membro, primeiro desfaça os vínculos: coordenação, projetos (edite o projeto com outro `membersId`) e pesquisas (por enquanto, só direto no banco).
-6. **Nenhum endpoint para `MemberResearch`.** Membros ↔ pesquisas são lidos (`/members/:id/researches`, `/researches/:id/members`), mas só podem ser gravados direto no banco (por exemplo, com `prisma studio`).
-7. **As buscas por nome são inconsistentes:** `/members/name` usa igualdade exata com distinção de maiúsculas, enquanto `coordinators.findByName` usa `contains` sem distinção de maiúsculas e devolve só o primeiro resultado.
-8. **As listagens não têm ordenação nem paginação.** Elas devolvem tudo, na ordem que o banco escolher.
-9. **Os scripts de teste do `package.json` usam Jest**, mas os testes são Vitest (veja [Testes](#testes)). O `test/app.e2e-spec.ts` está obsoleto.
-10. **O nome do config do Prisma não é o padrão** (`prisma7.config.ts`), por isso é preciso passar `--config` em todo comando do CLI. O arquivo importa `dotenv/config`, mas o `dotenv` não está declarado no `package.json`: hoje ele vem como dependência transitiva.
-11. **O `package.json` declara `"license": "UNLICENSED"`**, enquanto o arquivo `LICENSE` é a LGPL-2.1.
-12. **O rate limit fica em memória**, então não serve para várias instâncias e zera a cada restart.
-13. **Não há logout no servidor.** Um token vazado vale até expirar. Para invalidar todos de uma vez, troque o `JWT_SECRET`.
+1. **Bancos antigos e a migration `sync_schema`.** A migration `init` estava defasada em relação ao schema; a `*_sync_schema` alinha os dois (renomeia `Member.entryAt` → `entryYear` preservando os dados, remove `Project.category` e cria `Project.researchId` obrigatório com FK). Em um banco que **já tem projetos**, ela falha, porque `researchId` não tem valor padrão: vincule os projetos a uma pesquisa ou ajuste o SQL antes de aplicar. Se o banco foi criado com `prisma db push` (e não por migrations), marque as migrations como aplicadas com `npx prisma migrate resolve --applied <nome> --config prisma7.config.ts` em vez de rodar `migrate deploy`.
+2. **Rotas fora do padrão:** `PUT /researches/:id`, quando o resto usa `PATCH`, e `DELETE /projects/:id/delete`, quando o resto usa `DELETE /recurso/:id`.
+3. **Sem cascata nas exclusões.** Para excluir um membro, primeiro desfaça os vínculos: coordenação, projetos (edite o projeto com outro `membersId`) e pesquisas (por enquanto, só direto no banco). Enquanto houver vínculo, a API responde `409`.
+4. **Nenhum endpoint para `MemberResearch`.** Membros ↔ pesquisas são lidos (`/members/:id/researches`, `/researches/:id/members`), mas só podem ser gravados direto no banco (por exemplo, com `prisma studio`).
+5. **As buscas por nome são inconsistentes:** `/members/name` usa igualdade exata com distinção de maiúsculas, enquanto `coordinators.findByName` usa `contains` sem distinção de maiúsculas e devolve só o primeiro resultado. `/members/name` sem `?name=` devolve todos os membros.
+6. **As listagens não têm ordenação nem paginação.** Elas devolvem tudo, na ordem que o banco escolher.
+7. **O nome do config do Prisma não é o padrão** (`prisma7.config.ts`), por isso é preciso passar `--config` em todo comando do CLI. O arquivo importa `dotenv/config`, mas o `dotenv` não está declarado no `package.json`: hoje ele vem como dependência transitiva.
+8. **O `package.json` declara `"license": "UNLICENSED"`**, enquanto o arquivo `LICENSE` é a LGPL-2.1.
+9. **O rate limit fica em memória**, então não serve para várias instâncias e zera a cada restart.
+10. **Não há logout no servidor.** Um token vazado vale até expirar. Para invalidar todos de uma vez, troque o `JWT_SECRET`.
 
 ---
 
