@@ -169,9 +169,51 @@ describe('MembersService', () => {
         data: newMember,
       });
     });
+
+    it('should link the member to existing researches', async () => {
+      prismaMock.member.create.mockResolvedValue({ id: 1 });
+
+      await service.create({ name: 'John Doe', researchesId: [1, 2] });
+
+      expect(prismaMock.member.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          researches: {
+            create: [
+              { research: { connect: { id: 1 } } },
+              { research: { connect: { id: 2 } } },
+            ],
+          },
+        }),
+      });
+    });
   });
 
   describe('update', () => {
+    it('should replace the researches when researchesId is present', async () => {
+      prismaMock.member.update.mockResolvedValue({ id: 1 });
+
+      await service.update(1, { researchesId: [3] });
+
+      expect(prismaMock.member.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: expect.objectContaining({
+          researches: {
+            deleteMany: {},
+            create: [{ research: { connect: { id: 3 } } }],
+          },
+        }),
+      });
+    });
+
+    it('should keep the researches when researchesId is absent', async () => {
+      prismaMock.member.update.mockResolvedValue({ id: 1 });
+
+      await service.update(1, { name: 'Jane Doe' });
+
+      const [[args]] = prismaMock.member.update.mock.calls as [[{ data: { researches?: unknown } }]];
+      expect(args.data.researches).toBeUndefined();
+    });
+
     it('should update a member by id', async () => {
       const updatedData = {
         name: 'Jane Doe',

@@ -63,7 +63,11 @@ describe.skipIf(!process.env.DATABASE_URL)('API (e2e)', () => {
     res = await request(http())
       .post('/members')
       .set(auth)
-      .send({ name: 'Membro E2E', entryYear: 2024 })
+      .send({
+        name: 'Membro E2E',
+        entryYear: 2024,
+        researchesId: [ids.research],
+      })
       .expect(201);
     ids.member = (res.body as Body).id;
     expect((res.body as Body).entryYear).toBe(2024);
@@ -91,7 +95,20 @@ describe.skipIf(!process.env.DATABASE_URL)('API (e2e)', () => {
   });
 
   it('lê os registros e as buscas', async () => {
-    await request(http()).get(`/members/${ids.member}`).expect(200);
+    const member = await request(http())
+      .get(`/members/${ids.member}`)
+      .expect(200);
+    expect((member.body as { researches: Body[] }).researches).toEqual([
+      expect.objectContaining({ id: ids.research }),
+    ]);
+
+    const researchMembers = await request(http())
+      .get(`/researches/${ids.research}/members`)
+      .expect(200);
+    expect(researchMembers.body).toEqual([
+      expect.objectContaining({ id: ids.member }),
+    ]);
+
     await request(http()).get(`/projects/${ids.project}`).expect(200);
     await request(http())
       .get(`/researches/${ids.research}/projects`)
@@ -135,6 +152,11 @@ describe.skipIf(!process.env.DATABASE_URL)('API (e2e)', () => {
       .send({ title: 'T', description: 'D', year: 2025, researchId: 999999 })
       .expect(400);
     await request(http())
+      .post('/members')
+      .set(auth)
+      .send({ name: 'X', researchesId: [999999] })
+      .expect(400);
+    await request(http())
       .delete(`/researches/${ids.research}`)
       .set(auth)
       .expect(409);
@@ -172,6 +194,15 @@ describe.skipIf(!process.env.DATABASE_URL)('API (e2e)', () => {
     await request(http())
       .delete(`/projects/${ids.project}/delete`)
       .set(auth)
+      .expect(200);
+    await request(http())
+      .delete(`/members/${ids.member}`)
+      .set(auth)
+      .expect(409);
+    await request(http())
+      .patch(`/members/${ids.member}`)
+      .set(auth)
+      .send({ researchesId: [] })
       .expect(200);
     await request(http())
       .delete(`/members/${ids.member}`)
