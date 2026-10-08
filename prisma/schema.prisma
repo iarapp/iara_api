@@ -18,7 +18,6 @@ model Member {
   name          String
   academicLevel String?
   entryYear     Int?
-  role          String?
   linkedin      String?
   lattes        String?
 

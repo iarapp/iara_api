@@ -189,8 +189,8 @@ News                          (sem relações)
 
 | Modelo           | Campos | Observações |
 | ---------------- | ------ | ----------- |
-| `Member`         | `id`, `name`, `academicLevel?`, `entryYear?`, `role?`, `linkedin?`, `lattes?` | Opcionais (`?`) aceitam `null`. |
-| `Coordinator`    | `id`, `memberId` (único), `position`, `description` | Cada membro tem no máximo um registro de coordenador. |
+| `Member`         | `id`, `name`, `academicLevel?`, `entryYear?`, `linkedin?`, `lattes?` | Opcionais (`?`) aceitam `null`. |
+| `Coordinator`    | `id`, `memberId` (único), `position`, `description` | Cada membro tem no máximo um registro de coordenador. Ser coordenador é ter um registro aqui (não há campo de função em `Member`). |
 | `Research`       | `id`, `title` | Linha de pesquisa. |
 | `Project`        | `id`, `researchId`, `title`, `description`, `year`, `repository?`, `featured` (padrão `false`) | Todo projeto pertence a uma pesquisa. |
 | `MemberProject`  | `memberId`, `projectId` (PK composta) | Membros de um projeto. |
@@ -383,7 +383,6 @@ Body:
   "name": "Ana Souza",               // obrigatório, string não vazia
   "academicLevel": "Mestrado",       // opcional, string não vazia
   "entryYear": 2024,                 // opcional, inteiro
-  "role": "Pesquisadora",            // opcional, string não vazia
   "linkedin": "https://linkedin.com/in/ana",  // opcional, URL http(s)
   "lattes": "http://lattes.cnpq.br/123"       // opcional, URL http(s)
 }

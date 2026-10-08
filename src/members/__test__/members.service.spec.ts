@@ -58,7 +58,6 @@ describe('MembersService', () => {
         name: 'Eric',
         academicLevel: 'Graduação',
         entryYear: 2025,
-        role: 'Pesquisador',
         linkedin: null,
         lattes: null,
 
@@ -287,7 +286,6 @@ describe('MembersService', () => {
           name: 'John Smith',
           academicLevel: 'Graduação',
           entryYear: 2024,
-          role: 'Pesquisador',
           linkedin: 'https://linkedin.com/in/johnsmith',
           lattes: 'http://lattes.cnpq.br/123456789',
         },
@@ -327,7 +325,6 @@ describe('MembersService', () => {
           name: 'João Silva',
           academicLevel: 'Graduação',
           entryYear: 2024,
-          role: 'Pesquisador',
           linkedin: 'https://linkedin.com/in/joao',
           lattes: 'http://lattes.cnpq.br/123',
 

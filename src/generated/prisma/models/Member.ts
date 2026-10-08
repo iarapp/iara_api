@@ -41,7 +41,6 @@ export type MemberMinAggregateOutputType = {
   name: string | null
   academicLevel: string | null
   entryYear: number | null
-  role: string | null
   linkedin: string | null
   lattes: string | null
 }
@@ -51,7 +50,6 @@ export type MemberMaxAggregateOutputType = {
   name: string | null
   academicLevel: string | null
   entryYear: number | null
-  role: string | null
   linkedin: string | null
   lattes: string | null
 }
@@ -61,7 +59,6 @@ export type MemberCountAggregateOutputType = {
   name: number
   academicLevel: number
   entryYear: number
-  role: number
   linkedin: number
   lattes: number
   _all: number
@@ -83,7 +80,6 @@ export type MemberMinAggregateInputType = {
   name?: true
   academicLevel?: true
   entryYear?: true
-  role?: true
   linkedin?: true
   lattes?: true
 }
@@ -93,7 +89,6 @@ export type MemberMaxAggregateInputType = {
   name?: true
   academicLevel?: true
   entryYear?: true
-  role?: true
   linkedin?: true
   lattes?: true
 }
@@ -103,7 +98,6 @@ export type MemberCountAggregateInputType = {
   name?: true
   academicLevel?: true
   entryYear?: true
-  role?: true
   linkedin?: true
   lattes?: true
   _all?: true
@@ -200,7 +194,6 @@ export type MemberGroupByOutputType = {
   name: string
   academicLevel: string | null
   entryYear: number | null
-  role: string | null
   linkedin: string | null
   lattes: string | null
   _count: MemberCountAggregateOutputType | null
@@ -233,7 +226,6 @@ export type MemberWhereInput = {
   name?: Prisma.StringFilter<"Member"> | string
   academicLevel?: Prisma.StringNullableFilter<"Member"> | string | null
   entryYear?: Prisma.IntNullableFilter<"Member"> | number | null
-  role?: Prisma.StringNullableFilter<"Member"> | string | null
   linkedin?: Prisma.StringNullableFilter<"Member"> | string | null
   lattes?: Prisma.StringNullableFilter<"Member"> | string | null
   coordinator?: Prisma.XOR<Prisma.CoordinatorNullableScalarRelationFilter, Prisma.CoordinatorWhereInput> | null
@@ -246,7 +238,6 @@ export type MemberOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   academicLevel?: Prisma.SortOrderInput | Prisma.SortOrder
   entryYear?: Prisma.SortOrderInput | Prisma.SortOrder
-  role?: Prisma.SortOrderInput | Prisma.SortOrder
   linkedin?: Prisma.SortOrderInput | Prisma.SortOrder
   lattes?: Prisma.SortOrderInput | Prisma.SortOrder
   coordinator?: Prisma.CoordinatorOrderByWithRelationInput
@@ -262,7 +253,6 @@ export type MemberWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Member"> | string
   academicLevel?: Prisma.StringNullableFilter<"Member"> | string | null
   entryYear?: Prisma.IntNullableFilter<"Member"> | number | null
-  role?: Prisma.StringNullableFilter<"Member"> | string | null
   linkedin?: Prisma.StringNullableFilter<"Member"> | string | null
   lattes?: Prisma.StringNullableFilter<"Member"> | string | null
   coordinator?: Prisma.XOR<Prisma.CoordinatorNullableScalarRelationFilter, Prisma.CoordinatorWhereInput> | null
@@ -275,7 +265,6 @@ export type MemberOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   academicLevel?: Prisma.SortOrderInput | Prisma.SortOrder
   entryYear?: Prisma.SortOrderInput | Prisma.SortOrder
-  role?: Prisma.SortOrderInput | Prisma.SortOrder
   linkedin?: Prisma.SortOrderInput | Prisma.SortOrder
   lattes?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.MemberCountOrderByAggregateInput
@@ -293,7 +282,6 @@ export type MemberScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Member"> | string
   academicLevel?: Prisma.StringNullableWithAggregatesFilter<"Member"> | string | null
   entryYear?: Prisma.IntNullableWithAggregatesFilter<"Member"> | number | null
-  role?: Prisma.StringNullableWithAggregatesFilter<"Member"> | string | null
   linkedin?: Prisma.StringNullableWithAggregatesFilter<"Member"> | string | null
   lattes?: Prisma.StringNullableWithAggregatesFilter<"Member"> | string | null
 }
@@ -302,7 +290,6 @@ export type MemberCreateInput = {
   name: string
   academicLevel?: string | null
   entryYear?: number | null
-  role?: string | null
   linkedin?: string | null
   lattes?: string | null
   coordinator?: Prisma.CoordinatorCreateNestedOneWithoutMemberInput
@@ -315,7 +302,6 @@ export type MemberUncheckedCreateInput = {
   name: string
   academicLevel?: string | null
   entryYear?: number | null
-  role?: string | null
   linkedin?: string | null
   lattes?: string | null
   coordinator?: Prisma.CoordinatorUncheckedCreateNestedOneWithoutMemberInput
@@ -327,7 +313,6 @@ export type MemberUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   academicLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entryYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkedin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lattes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coordinator?: Prisma.CoordinatorUpdateOneWithoutMemberNestedInput
@@ -340,7 +325,6 @@ export type MemberUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   academicLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entryYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkedin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lattes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coordinator?: Prisma.CoordinatorUncheckedUpdateOneWithoutMemberNestedInput
@@ -353,7 +337,6 @@ export type MemberCreateManyInput = {
   name: string
   academicLevel?: string | null
   entryYear?: number | null
-  role?: string | null
   linkedin?: string | null
   lattes?: string | null
 }
@@ -362,7 +345,6 @@ export type MemberUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   academicLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entryYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkedin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lattes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -372,7 +354,6 @@ export type MemberUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   academicLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entryYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkedin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lattes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -382,7 +363,6 @@ export type MemberCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   academicLevel?: Prisma.SortOrder
   entryYear?: Prisma.SortOrder
-  role?: Prisma.SortOrder
   linkedin?: Prisma.SortOrder
   lattes?: Prisma.SortOrder
 }
@@ -397,7 +377,6 @@ export type MemberMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   academicLevel?: Prisma.SortOrder
   entryYear?: Prisma.SortOrder
-  role?: Prisma.SortOrder
   linkedin?: Prisma.SortOrder
   lattes?: Prisma.SortOrder
 }
@@ -407,7 +386,6 @@ export type MemberMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   academicLevel?: Prisma.SortOrder
   entryYear?: Prisma.SortOrder
-  role?: Prisma.SortOrder
   linkedin?: Prisma.SortOrder
   lattes?: Prisma.SortOrder
 }
@@ -492,7 +470,6 @@ export type MemberCreateWithoutCoordinatorInput = {
   name: string
   academicLevel?: string | null
   entryYear?: number | null
-  role?: string | null
   linkedin?: string | null
   lattes?: string | null
   projects?: Prisma.MemberProjectCreateNestedManyWithoutMemberInput
@@ -504,7 +481,6 @@ export type MemberUncheckedCreateWithoutCoordinatorInput = {
   name: string
   academicLevel?: string | null
   entryYear?: number | null
-  role?: string | null
   linkedin?: string | null
   lattes?: string | null
   projects?: Prisma.MemberProjectUncheckedCreateNestedManyWithoutMemberInput
@@ -531,7 +507,6 @@ export type MemberUpdateWithoutCoordinatorInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   academicLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entryYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkedin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lattes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   projects?: Prisma.MemberProjectUpdateManyWithoutMemberNestedInput
@@ -543,7 +518,6 @@ export type MemberUncheckedUpdateWithoutCoordinatorInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   academicLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entryYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkedin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lattes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   projects?: Prisma.MemberProjectUncheckedUpdateManyWithoutMemberNestedInput
@@ -554,7 +528,6 @@ export type MemberCreateWithoutProjectsInput = {
   name: string
   academicLevel?: string | null
   entryYear?: number | null
-  role?: string | null
   linkedin?: string | null
   lattes?: string | null
   coordinator?: Prisma.CoordinatorCreateNestedOneWithoutMemberInput
@@ -566,7 +539,6 @@ export type MemberUncheckedCreateWithoutProjectsInput = {
   name: string
   academicLevel?: string | null
   entryYear?: number | null
-  role?: string | null
   linkedin?: string | null
   lattes?: string | null
   coordinator?: Prisma.CoordinatorUncheckedCreateNestedOneWithoutMemberInput
@@ -593,7 +565,6 @@ export type MemberUpdateWithoutProjectsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   academicLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entryYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkedin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lattes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coordinator?: Prisma.CoordinatorUpdateOneWithoutMemberNestedInput
@@ -605,7 +576,6 @@ export type MemberUncheckedUpdateWithoutProjectsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   academicLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entryYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkedin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lattes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coordinator?: Prisma.CoordinatorUncheckedUpdateOneWithoutMemberNestedInput
@@ -616,7 +586,6 @@ export type MemberCreateWithoutResearchesInput = {
   name: string
   academicLevel?: string | null
   entryYear?: number | null
-  role?: string | null
   linkedin?: string | null
   lattes?: string | null
   coordinator?: Prisma.CoordinatorCreateNestedOneWithoutMemberInput
@@ -628,7 +597,6 @@ export type MemberUncheckedCreateWithoutResearchesInput = {
   name: string
   academicLevel?: string | null
   entryYear?: number | null
-  role?: string | null
   linkedin?: string | null
   lattes?: string | null
   coordinator?: Prisma.CoordinatorUncheckedCreateNestedOneWithoutMemberInput
@@ -655,7 +623,6 @@ export type MemberUpdateWithoutResearchesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   academicLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entryYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkedin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lattes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coordinator?: Prisma.CoordinatorUpdateOneWithoutMemberNestedInput
@@ -667,7 +634,6 @@ export type MemberUncheckedUpdateWithoutResearchesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   academicLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   entryYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   linkedin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lattes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coordinator?: Prisma.CoordinatorUncheckedUpdateOneWithoutMemberNestedInput
@@ -719,7 +685,6 @@ export type MemberSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name?: boolean
   academicLevel?: boolean
   entryYear?: boolean
-  role?: boolean
   linkedin?: boolean
   lattes?: boolean
   coordinator?: boolean | Prisma.Member$coordinatorArgs<ExtArgs>
@@ -733,7 +698,6 @@ export type MemberSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   name?: boolean
   academicLevel?: boolean
   entryYear?: boolean
-  role?: boolean
   linkedin?: boolean
   lattes?: boolean
 }, ExtArgs["result"]["member"]>
@@ -743,7 +707,6 @@ export type MemberSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   name?: boolean
   academicLevel?: boolean
   entryYear?: boolean
-  role?: boolean
   linkedin?: boolean
   lattes?: boolean
 }, ExtArgs["result"]["member"]>
@@ -753,12 +716,11 @@ export type MemberSelectScalar = {
   name?: boolean
   academicLevel?: boolean
   entryYear?: boolean
-  role?: boolean
   linkedin?: boolean
   lattes?: boolean
 }
 
-export type MemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "academicLevel" | "entryYear" | "role" | "linkedin" | "lattes", ExtArgs["result"]["member"]>
+export type MemberOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "academicLevel" | "entryYear" | "linkedin" | "lattes", ExtArgs["result"]["member"]>
 export type MemberInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   coordinator?: boolean | Prisma.Member$coordinatorArgs<ExtArgs>
   projects?: boolean | Prisma.Member$projectsArgs<ExtArgs>
@@ -780,7 +742,6 @@ export type $MemberPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     name: string
     academicLevel: string | null
     entryYear: number | null
-    role: string | null
     linkedin: string | null
     lattes: string | null
   }, ExtArgs["result"]["member"]>
@@ -1213,7 +1174,6 @@ export interface MemberFieldRefs {
   readonly name: Prisma.FieldRef<"Member", 'String'>
   readonly academicLevel: Prisma.FieldRef<"Member", 'String'>
   readonly entryYear: Prisma.FieldRef<"Member", 'Int'>
-  readonly role: Prisma.FieldRef<"Member", 'String'>
   readonly linkedin: Prisma.FieldRef<"Member", 'String'>
   readonly lattes: Prisma.FieldRef<"Member", 'String'>
 }

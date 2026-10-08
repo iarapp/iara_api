@@ -26,12 +26,11 @@ const RESOURCES = {
     empty: 'Nenhum membro cadastrado.',
     article: 'o membro',
     path: '/members',
-    columns: [['name', 'Nome'], ['academicLevel', 'Nível acadêmico'], ['role', 'Função']],
+    columns: [['name', 'Nome'], ['academicLevel', 'Nível acadêmico']],
     fields: [
       { name: 'name', label: 'Nome', type: 'text', required: true },
-      { name: 'academicLevel', label: 'Nível acadêmico', type: 'text', hint: 'Ex.: Graduação, Mestrado, Doutorado' },
+      { name: 'academicLevel', label: 'Nível acadêmico', type: 'choice', options: ['Graduação', 'Mestrado', 'Doutorado'] },
       { name: 'entryYear', label: 'Ano de entrada', type: 'number' },
-      { name: 'role', label: 'Função', type: 'text' },
       { name: 'linkedin', label: 'LinkedIn', type: 'url' },
       { name: 'lattes', label: 'Currículo Lattes', type: 'url' },
       {
@@ -324,6 +323,12 @@ function buildField(field, item) {
       text: opt[LOOKUP_LABEL[field.source]],
       selected: opt.id === value,
     }));
+    options.unshift(el('option', { value: '', text: 'Selecione…' }));
+    input = el('select', common, options);
+  } else if (field.type === 'choice') {
+    // Mantém um valor antigo fora da lista para não apagá-lo ao salvar sem mexer no campo.
+    const choices = value && !field.options.includes(value) ? [...field.options, value] : field.options;
+    const options = choices.map((opt) => el('option', { value: opt, text: opt, selected: opt === value }));
     options.unshift(el('option', { value: '', text: 'Selecione…' }));
     input = el('select', common, options);
   } else {

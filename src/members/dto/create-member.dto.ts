@@ -29,12 +29,6 @@ export class CreateMemberDto {
     @IsOptional()
     entryYear?: number;
 
-    @ApiPropertyOptional({ nullable: true, example: 'Pesquisadora' })
-    @IsString()
-    @IsOptional()
-    @IsNotEmpty()
-    role?: string;
-
     @ApiPropertyOptional({
         nullable: true,
         format: 'uri',

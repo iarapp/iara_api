@@ -15,9 +15,6 @@ export class Member {
   @ApiProperty({ type: 'integer', nullable: true, example: 2024 })
   entryYear!: number | null;
 
-  @ApiProperty({ type: String, nullable: true, example: 'Pesquisadora' })
-  role!: string | null;
-
   @ApiProperty({
     type: String,
     nullable: true,

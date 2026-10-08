@@ -985,7 +985,6 @@ export const MemberScalarFieldEnum = {
   name: 'name',
   academicLevel: 'academicLevel',
   entryYear: 'entryYear',
-  role: 'role',
   linkedin: 'linkedin',
   lattes: 'lattes'
 } as const

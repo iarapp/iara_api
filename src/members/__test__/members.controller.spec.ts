@@ -33,14 +33,12 @@ describe('MembersController', () => {
       { 
         id: 1, 
         name: "John Doe",       
-        role: "Coordenador",
         linkedin: "https://linkedin.com/in/johnsmith",
         lattes: "http://lattes.cnpq.br/987654321"
       },
       { 
         id: 2, 
         name: "Jane Doe",
-        role: "Coordenador",
         linkedin: "https://linkedin.com/in/johnsmith",
         lattes: "http://lattes.cnpq.br/987654321",
       }
@@ -63,7 +61,6 @@ describe('MembersController', () => {
     const member = { 
       id: 1, 
       name: "John Doe",
-      role: "Coordenador",
       linkedin: "https://linkedin.com/in/johnsmith",
       lattes: "http://lattes.cnpq.br/987654321",
     };
@@ -84,7 +81,6 @@ describe('MembersController', () => {
   it("should create a new member", async () => {
     const newMember = {
       name: "John Doe",
-      role: "Pesquisador",
       linkedin: "https://linkedin.com/in/johndoe",
       lattes: "http://lattes.cnpq.br/123456789",
     };
@@ -110,7 +106,6 @@ describe('MembersController', () => {
   it("should update a member", async () => {
     const updatedData = {
       name: "John Smith",
-      role: "Coordenador",
       linkedin: "https://linkedin.com/in/johnsmith",
       lattes: "http://lattes.cnpq.br/987654321",
     };
@@ -137,7 +132,6 @@ describe('MembersController', () => {
     const deletedMember = { 
       id: 1, 
       name: "John Doe",       
-      role: "Coordenador",
       linkedin: "https://linkedin.com/in/johnsmith",
       lattes: "http://lattes.cnpq.br/987654321", 
     };

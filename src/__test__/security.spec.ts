@@ -180,7 +180,6 @@ describe('Segurança da API', () => {
           name: 'Ana',
           academicLevel: 'Mestrado',
           entryYear: undefined,
-          role: undefined,
           linkedin: undefined,
           lattes: 'http://lattes.cnpq.br/1',
         },

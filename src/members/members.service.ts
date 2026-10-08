@@ -43,7 +43,6 @@ export class MembersService {
         name: data.name,
         academicLevel: data.academicLevel,
         entryYear: data.entryYear,
-        role: data.role,
         linkedin: data.linkedin,
         lattes: data.lattes,
         researches: data.researchesId && {
@@ -64,7 +63,6 @@ export class MembersService {
         name: data.name,
         academicLevel: data.academicLevel,
         entryYear: data.entryYear,
-        role: data.role,
         linkedin: data.linkedin,
         lattes: data.lattes,
         researches: data.researchesId && {
