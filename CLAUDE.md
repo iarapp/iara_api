@@ -38,3 +38,4 @@ Cada recurso fica em `src/<recurso>/`: `*.module.ts` → `*.controller.ts` → `
 ## Skills do projeto
 
 - `iara-crud-resource` (`.claude/skills/iara-crud-resource/`): cria um recurso CRUD novo de ponta a ponta seguindo as convenções acima.
+- `iara-git-flow` (`.claude/skills/iara-git-flow/`): organiza as mudanças pendentes em branch, commits e tag de versão no padrão do repositório. Nunca faz push.
