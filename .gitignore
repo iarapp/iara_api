@@ -41,6 +41,8 @@ lerna-debug.log*
 .env.test.local
 .env.production.local
 .env.local
+.env.*
+!.env.example
 
 # temp directory
 .temp
@@ -56,3 +58,6 @@ pids
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 /generated/prisma
+
+# Respostas do formulário de cadastro (contêm RA e CPF): nunca versionar
+/*.csv
