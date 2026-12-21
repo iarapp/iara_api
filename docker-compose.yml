@@ -1,0 +1,25 @@
+# Banco de dados de desenvolvimento.
+#   npm run db:up      sobe o PostgreSQL e espera ele ficar saudável
+#   npm run db:down    para o container (os dados ficam no volume)
+#   npm run db:reset   apaga o volume, recria o banco e roda migrações + seed
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: iara-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: iara
+      POSTGRES_PASSWORD: iara
+      POSTGRES_DB: iara
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - iara-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U iara -d iara"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  iara-db-data:

@@ -98,6 +98,40 @@ O `tsconfig.build.json` tira dos builds de produção os arquivos `*spec.ts` e a
 - Node.js 20 ou mais recente (o projeto usa `@types/node` 24)
 - Um PostgreSQL acessível (local, Docker ou gerenciado)
 
+### Atalho com Docker (banco + membros do laboratório)
+
+O `docker-compose.yml` sobe um PostgreSQL 17 (usuário, senha e banco `iara`, porta `5432`), e o seed cadastra os membros a partir do CSV de respostas do formulário de cadastro, que deve estar na raiz do projeto.
+
+```bash
+npm install
+cp .env.example .env      # preencha ADMIN_PASSWORD_HASH e JWT_SECRET (veja o passo a passo abaixo)
+npm run db:setup          # sobe o banco, aplica as migrações e roda o seed
+npm run start:dev
+```
+
+| Script | O que faz |
+| ------ | --------- |
+| `npm run db:up` | Sobe o container `iara-db` e espera o healthcheck. Use `DB_PORT=5433 npm run db:up` se a 5432 estiver ocupada (e ajuste a `DATABASE_URL`). |
+| `npm run db:down` | Para o container; os dados ficam no volume `iara-db-data`. |
+| `npm run db:migrate` | `prisma migrate deploy`. |
+| `npm run db:seed` | Cadastra os membros do CSV. Aceita outro arquivo: `npm run db:seed -- caminho/arquivo.csv`. |
+| `npm run db:setup` | `db:up` + `db:migrate` + `db:seed`. |
+| `npm run db:reset` | **Apaga o volume** e roda `db:setup` do zero. |
+
+O seed (`prisma/seed.ts`) é idempotente: rodar de novo atualiza os registros em vez de duplicar (membros casados pelo nome, pesquisas pelo título). Como cada coluna do CSV é gravada:
+
+| Coluna do CSV | Vai para |
+| ------------- | -------- |
+| Nome | `Member.name`, com espaços aparados; nomes todo em maiúsculas viram "Nome Próprio" |
+| Tipo de Orientação | `Member.academicLevel`: `IC/PDPD` e `PGC` → `Graduação`; `Mestrado`; `Doutorado` |
+| RA/CPF | `Member.entryYear`: só o ano de ingresso embutido no RA da UFABC (`11202621127` → 2026). **RA e CPF não são gravados.** |
+| Link Lattes | `Member.lattes`, quando é uma URL http(s) válida ("Não tenho" e vazio viram `null`) |
+| Tema de pesquisa | Uma `Research` por tema distinto (sem diferenciar maiúsculas e acentos) + vínculo com o membro; "?" e "Ainda não decidido" são ignorados |
+| Orientador | `Member` + `Coordinator` com `position` "Orientador" e `description` "Orienta N membros do laboratório." |
+| Carimbo de data/hora, Tarefa | Ignorados (sem campo no banco) |
+
+> O CSV traz RA e CPF dos alunos. Por isso o `.gitignore` bloqueia qualquer `*.csv` na raiz: **não versione esse arquivo.**
+
 ### Passo a passo
 
 ```bash
@@ -552,6 +586,7 @@ Fora o e2e, nenhum teste precisa de banco: todos mockam o Prisma.
 | `npm run lint`          | ESLint com `--fix` em `src`, `apps`, `libs` e `test`. |
 | `npm run format`        | Prettier em `src/**/*.ts` e `test/**/*.ts` (aspas simples, vírgula final). |
 | `npm run hash-password` | Gera o `ADMIN_PASSWORD_HASH` a partir do stdin. |
+| `npm run db:*`          | Banco no Docker e seed dos membros (veja [Atalho com Docker](#atalho-com-docker-banco--membros-do-laboratório)). |
 | `npm test` e variações  | Vitest (veja [Testes](#testes)). `test:e2e` exige `DATABASE_URL`. |
 
 ---
